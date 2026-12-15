@@ -1,6 +1,6 @@
 {
   "name": "readwise-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial TypeScript and JavaScript SDK for Readwise: Highlights, Reader and Books",
   "keywords": [
     "readwise",
@@ -43,5 +43,13 @@
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "yaml": "^2.9.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Scarvy/readwise-sdk-typescript.git"
+  },
+  "homepage": "https://github.com/Scarvy/readwise-sdk-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Scarvy/readwise-sdk-typescript/issues"
   }
 }
