@@ -49,12 +49,7 @@ export interface HttpOptions {
   maxRetryAfterSeconds?: number;
   /** Time limit of each attempt. Defaults to 60 seconds. */
   timeoutMs?: number;
-  /** Custom `fetch`, for proxies or tests. */
-  fetch?: typeof fetch;
 }
-
-/** The only array parameter sent as `tag=a&tag=b`. The others are `ids=1,2`. */
-const REPEATED_PARAMS = new Set(["tag"]);
 
 export class Http {
   readonly #headers: Record<string, string>;
@@ -62,18 +57,13 @@ export class Http {
   readonly #maxRetries: number;
   readonly #maxRetryAfter: number;
   readonly #timeoutMs: number;
-  readonly #fetch: typeof fetch;
 
   constructor(headers: Record<string, string>, options: HttpOptions) {
     this.#headers = headers;
-    this.#baseUrl = (options.baseUrl ?? "https://readwise.io").replace(
-      /\/+$/,
-      "",
-    );
+    this.#baseUrl = options.baseUrl ?? "https://readwise.io";
     this.#maxRetries = options.maxRetries ?? 3;
     this.#maxRetryAfter = options.maxRetryAfterSeconds ?? 90;
     this.#timeoutMs = options.timeoutMs ?? 60_000;
-    this.#fetch = options.fetch ?? ((...args) => globalThis.fetch(...args));
   }
 
   /** Sends a request that the spec defines and returns the response body. */
@@ -98,37 +88,14 @@ export class Http {
       toQueryString(input.query as Record<string, unknown> | undefined);
     const init: RequestInit = {
       method: method.toUpperCase(),
-      headers: { ...this.#headers },
+      headers:
+        input.body === undefined
+          ? this.#headers
+          : { ...this.#headers, "Content-Type": "application/json" },
+      body: JSON.stringify(input.body),
     };
-    if (input.body !== undefined) {
-      init.body = JSON.stringify(input.body);
-      init.headers = { ...this.#headers, "Content-Type": "application/json" };
-    }
     const { status, body } = await this.#send(url, init, options.signal);
     return { status, data: body as Result<paths[P][M]> };
-  }
-
-  /** Uploads a file to a pre-signed URL. Never sends the Readwise credential. */
-  async put(
-    url: string,
-    file: Blob,
-    headers: Record<string, string>,
-    options: RequestOptions = {},
-  ): Promise<void> {
-    let response: Response;
-    try {
-      response = await this.#fetch(url, {
-        method: "PUT",
-        body: file,
-        headers,
-        signal: options.signal,
-      });
-    } catch (cause) {
-      options.signal?.throwIfAborted();
-      throw new ReadwiseConnectionError("The file upload failed", { cause });
-    }
-    if (!response.ok)
-      throw new ReadwiseAPIError(response.status, await readBody(response));
   }
 
   async #send(url: string, init: RequestInit, signal?: AbortSignal) {
@@ -143,7 +110,7 @@ export class Http {
       let response: Response;
       let body: unknown;
       try {
-        response = await this.#fetch(url, {
+        response = await fetch(url, {
           ...init,
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
@@ -166,12 +133,9 @@ export class Http {
       if (response.ok) return { status, body };
 
       if (status === 429) {
-        const retryAfter = parseRetryAfter(response.headers.get("Retry-After"));
-        if (canRetry && (retryAfter ?? 0) <= this.#maxRetryAfter) {
-          await sleep(
-            retryAfter === undefined ? backoff(attempt) : retryAfter * 1000,
-            signal,
-          );
+        const retryAfter = Number(response.headers.get("Retry-After") ?? 1);
+        if (canRetry && retryAfter <= this.#maxRetryAfter) {
+          await sleep(retryAfter * 1000, signal);
           continue;
         }
         throw new ReadwiseRateLimitError(status, body, retryAfter);
@@ -188,10 +152,9 @@ export class Http {
 function fillPath(path: string, params: unknown): string {
   const values = (params ?? {}) as Record<string, string | number>;
   return path.replace(/\{(\w+)\}/g, (_, name: string) => {
-    const value = values[name];
-    // An empty id would turn `/update/{id}/` into a different endpoint.
-    if (value === undefined || value === null || value === "")
-      throw new TypeError(`${name} is required`);
+    const value = values[name]!;
+    // An empty id would turn `/delete/{id}/` into a different URL.
+    if (value === "") throw new TypeError(`${name} must not be empty`);
     return encodeURIComponent(value);
   });
 }
@@ -199,10 +162,11 @@ function fillPath(path: string, params: unknown): string {
 function toQueryString(query: Record<string, unknown> = {}): string {
   const search = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) {
-    if (value === undefined || value === null) continue;
-    if (Array.isArray(value) && REPEATED_PARAMS.has(name))
-      for (const item of value) search.append(name, String(item));
-    else search.append(name, String(value)); // Arrays join with commas.
+    if (value === undefined) continue;
+    // Reader takes `tag=a&tag=b`. Every other list is `ids=1,2`.
+    if (name === "tag")
+      for (const tag of value as string[]) search.append(name, tag);
+    else search.append(name, String(value));
   }
   const text = search.toString();
   return text && `?${text}`;
@@ -213,24 +177,12 @@ async function readBody(response: Response): Promise<unknown> {
   if (!text) return undefined;
   try {
     return JSON.parse(text);
-  } catch (cause) {
-    if (response.ok) throw cause;
-    return text;
+  } catch {
+    return text; // Gateway errors can be HTML.
   }
 }
 
-function parseRetryAfter(value: string | null): number | undefined {
-  if (!value) return undefined;
-  const seconds = Number(value);
-  if (Number.isFinite(seconds)) return Math.max(0, seconds);
-  const date = Date.parse(value);
-  return Number.isNaN(date)
-    ? undefined
-    : Math.max(0, (date - Date.now()) / 1000);
-}
-
-const backoff = (attempt: number) =>
-  500 * 2 ** attempt * (0.75 + Math.random() / 2);
+const backoff = (attempt: number) => 500 * 2 ** attempt;
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -242,7 +194,6 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
       signal?.removeEventListener("abort", abort);
       resolve();
     }, ms);
-    if (signal?.aborted) abort();
-    else signal?.addEventListener("abort", abort, { once: true });
+    signal?.addEventListener("abort", abort, { once: true });
   });
 }

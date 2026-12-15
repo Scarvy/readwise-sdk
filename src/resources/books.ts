@@ -177,12 +177,14 @@ export class BookUploads {
       throw new ReadwiseError(
         `Could not start the upload: ${started?.error?.message ?? "no result"}`,
       );
-    await this.#http.put(
-      started.upload_url,
-      file,
-      started.upload_headers ?? {},
-      options,
-    );
+    const response = await fetch(started.upload_url, {
+      method: "PUT",
+      headers: started.upload_headers ?? {},
+      body: file,
+      signal: options?.signal,
+    });
+    if (!response.ok)
+      throw new ReadwiseError(`The file upload failed: ${response.status}`);
     const [completed] = await this.complete(
       [{ id: started.upload.id, status }],
       options,

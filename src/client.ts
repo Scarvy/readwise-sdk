@@ -26,17 +26,17 @@ export class Readwise {
   readonly books: Books;
 
   constructor(options: ReadwiseOptions = {}) {
-    const token =
-      options.token ?? (options.oauthToken ? undefined : envToken());
+    // `process` does not exist in browsers.
+    const token = options.token ?? globalThis.process?.env?.READWISE_TOKEN;
     if (!token && !options.oauthToken)
       throw new ReadwiseError(
         "No Readwise token. Pass `token` or set READWISE_TOKEN. Get one at https://readwise.io/access_token",
       );
     this.#http = new Http(
       {
-        Authorization: token
-          ? `Token ${token}`
-          : `Bearer ${options.oauthToken}`,
+        Authorization: options.oauthToken
+          ? `Bearer ${options.oauthToken}`
+          : `Token ${token}`,
       },
       options,
     );
@@ -104,12 +104,4 @@ export class ReadwisePublicFeed {
       options,
     );
   }
-}
-
-function envToken(): string | undefined {
-  // `process` does not exist in browsers and some edge runtimes.
-  const { process } = globalThis as {
-    process?: { env?: Record<string, string | undefined> };
-  };
-  return process?.env?.READWISE_TOKEN;
 }

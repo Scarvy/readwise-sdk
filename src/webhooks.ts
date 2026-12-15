@@ -14,23 +14,16 @@ export function parseWebhook(
   payload: string | object,
   secret: string,
 ): WebhookEvent {
-  let event: Partial<WebhookEvent> | null;
-  try {
-    event = typeof payload === "string" ? JSON.parse(payload) : payload;
-  } catch (cause) {
-    throw new ReadwiseError("The webhook payload is not JSON", { cause });
-  }
-  if (
-    !secret ||
-    typeof event?.secret !== "string" ||
-    !sameText(event.secret, secret)
-  )
+  const event: WebhookEvent =
+    typeof payload === "string" ? JSON.parse(payload) : payload;
+  // An empty secret must not match a payload that also has one.
+  if (!secret || !isSameText(String(event.secret), secret))
     throw new ReadwiseError("The webhook secret does not match");
-  return event as WebhookEvent;
+  return event;
 }
 
 /** Compares without stopping at the first difference, so timing leaks less. */
-function sameText(a: string, b: string): boolean {
+function isSameText(a: string, b: string): boolean {
   let difference = a.length ^ b.length;
   for (let i = 0; i < a.length; i++)
     difference |= a.charCodeAt(i) ^ b.charCodeAt(i % b.length);

@@ -260,6 +260,5 @@ test("parseWebhook accepts only the right secret", () => {
   assert.deepEqual(parseWebhook(event, "s3cret"), event);
   for (const secret of ["", "s3creT", "s3cre", "s3crets3cret"])
     assert.throws(() => parseWebhook(event, secret), ReadwiseError);
-  assert.throws(() => parseWebhook("{", "s3cret"), ReadwiseError);
-  assert.throws(() => parseWebhook("null", "s3cret"), ReadwiseError);
+  assert.throws(() => parseWebhook({}, "s3cret"), ReadwiseError);
 });

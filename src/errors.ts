@@ -24,11 +24,11 @@ export class ReadwiseAPIError extends ReadwiseError {
   readonly details?: BooksError["details"];
 
   constructor(status: number, body: unknown) {
-    const { error, detail } = (
-      typeof body === "object" && body !== null ? body : {}
-    ) as { error?: Partial<BooksError>; detail?: unknown };
-    const reason =
-      error?.message ?? (typeof detail === "string" ? detail : undefined);
+    const { error, detail } = (body ?? {}) as {
+      error?: BooksError;
+      detail?: string;
+    };
+    const reason = error?.message ?? detail;
     super(`Readwise returned ${status}${reason ? `: ${reason}` : ""}`);
     this.status = status;
     this.body = body;
@@ -40,10 +40,10 @@ export class ReadwiseAPIError extends ReadwiseError {
 /** Still rate limited after the allowed retries, or asked to wait too long. */
 export class ReadwiseRateLimitError extends ReadwiseAPIError {
   override name = "ReadwiseRateLimitError";
-  /** Seconds Readwise asked to wait, when it said so. */
-  readonly retryAfter?: number;
+  /** Seconds Readwise asked to wait. */
+  readonly retryAfter: number;
 
-  constructor(status: number, body: unknown, retryAfter?: number) {
+  constructor(status: number, body: unknown, retryAfter: number) {
     super(status, body);
     this.retryAfter = retryAfter;
   }
