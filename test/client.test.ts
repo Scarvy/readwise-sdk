@@ -160,10 +160,13 @@ test("a 429 waits for Retry-After, also on writes", async (t) => {
 test("a 429 throws after maxRetries or for a long wait", async (t) => {
   const { server, readwise } = await setup(t, { maxRetries: 2 });
   server.reply(limited("0"), limited("0"), limited("0"));
-  await assert.rejects(readwise.dailyReview.get(), ReadwiseRateLimitError);
+  await assert.rejects(
+    readwise.highlights.dailyReview.get(),
+    ReadwiseRateLimitError,
+  );
   assert.equal(server.requests.length, 3);
   server.reply(limited("3600"));
-  await assert.rejects(readwise.dailyReview.get(), {
+  await assert.rejects(readwise.highlights.dailyReview.get(), {
     status: 429,
     retryAfter: 3600,
   });
@@ -174,13 +177,15 @@ test("server and network failures are retried for reads only", async (t) => {
   const { server, readwise } = await setup(t);
   const ok = { body: { review_id: 1 } };
   server.reply({ status: 503, body: "<html>" }, { drop: true }, ok);
-  assert.equal((await readwise.dailyReview.get()).review_id, 1);
+  assert.equal((await readwise.highlights.dailyReview.get()).review_id, 1);
   assert.equal(server.requests.length, 3);
 
   server.reply({ status: 503 }, { drop: true });
-  await assert.rejects(readwise.dailyReview.complete(), { status: 503 });
+  await assert.rejects(readwise.highlights.dailyReview.complete(), {
+    status: 503,
+  });
   await assert.rejects(
-    readwise.dailyReview.complete(),
+    readwise.highlights.dailyReview.complete(),
     ReadwiseConnectionError,
   );
   assert.equal(server.requests.length, 5);
@@ -198,7 +203,7 @@ test("errors carry the message, code and details", async (t) => {
       body: { error: { code: "invalid_value", message: "Bad order", details } },
     },
   );
-  await assert.rejects(readwise.dailyReview.get(), {
+  await assert.rejects(readwise.highlights.dailyReview.get(), {
     name: "ReadwiseAPIError",
     message: "Readwise returned 404: Review not found.",
   });
@@ -212,7 +217,7 @@ test("errors carry the message, code and details", async (t) => {
 test("requests time out, and a signal cancels a retry wait", async (t) => {
   const { server, readwise } = await setup(t, { timeoutMs: 50, maxRetries: 0 });
   server.reply({ hang: true });
-  await assert.rejects(readwise.dailyReview.get(), {
+  await assert.rejects(readwise.highlights.dailyReview.get(), {
     name: "ReadwiseConnectionError",
     message: "No response within 50 ms",
   });
@@ -221,7 +226,7 @@ test("requests time out, and a signal cancels a retry wait", async (t) => {
   server.reply(limited("30"));
   const start = performance.now();
   await assert.rejects(
-    patient.dailyReview.get({ signal: AbortSignal.timeout(100) }),
+    patient.highlights.dailyReview.get({ signal: AbortSignal.timeout(100) }),
     { name: "TimeoutError" },
   );
   assert.ok(performance.now() - start < 5000);

@@ -4,7 +4,7 @@ import { paginateByNextUrl, type PagedList } from "../pagination.ts";
 import type { QueryOf, Schemas } from "../types.ts";
 
 /**
- * Read and change your Readwise Books library. Available as `readwise.books`.
+ * Read and change your library in Books. Available as `readwise.books`.
  *
  * The Books API is experimental, so Readwise can change it without notice.
  *

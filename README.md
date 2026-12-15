@@ -1,10 +1,10 @@
 # readwise-sdk
 
-A TypeScript and JavaScript SDK for [Readwise](https://readwise.io), [Reader](https://readwise.io/read) and Readwise Books.
+A TypeScript and JavaScript SDK for [Readwise](https://readwise.io). It supports all three Readwise products: Highlights, Reader and Books.
 
 This is an unofficial project. Readwise does not make or support it.
 
-- Supports every endpoint in the [Readwise](https://readwise.io/api_deets), [Reader](https://readwise.io/reader_api) and [Books](https://readwise.io/books_api) API docs
+- Supports every endpoint in the [Highlights](https://readwise.io/api_deets), [Reader](https://readwise.io/reader_api) and [Books](https://readwise.io/books_api) API docs
 - Includes types for every request and response
 - Loads long lists page by page
 - Waits and tries again when you reach a rate limit
@@ -90,26 +90,26 @@ const currentBooks = await readwise.books
 
 Your editor shows a description of each method and its options.
 
-| Property                         | Methods                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| `readwise`                       | `checkAuth`                                                                      |
-| `readwise.highlights`            | `create`, `list`, `export`, `get`, `update`, `delete`                            |
-| `readwise.highlights.tags`       | `list`, `create`, `get`, `update`, `delete`                                      |
-| `readwise.highlights.books`      | `list`, `get`, `update`                                                          |
-| `readwise.highlights.books.tags` | `list`, `create`, `get`, `update`, `delete`                                      |
-| `readwise.dailyReview`           | `get`, `complete`                                                                |
-| `readwise.reader`                | `save`, `highlight`, `list`, `get`, `update`, `bulkUpdate`, `delete`, `listTags` |
-| `readwise.books`                 | `list`, `create`, `update`, `delete`                                             |
-| `readwise.books.lists`           | `list`, `create`, `update`, `delete`, `addBooks`, `removeBooks`                  |
-| `readwise.books.uploads`         | `upload`, `create`, `complete`, `list`                                           |
-| `readwise.books.sessions`        | `list`, `create`, `update`, `delete`                                             |
-| `readwise.books.stats`           | `byDay`, `summary`                                                               |
-| `readwise.books.publicTokens`    | `create`, `list`, `revoke`                                                       |
+| Property                          | Methods                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `readwise`                        | `checkAuth`                                                                      |
+| `readwise.highlights`             | `create`, `list`, `export`, `get`, `update`, `delete`                            |
+| `readwise.highlights.tags`        | `list`, `create`, `get`, `update`, `delete`                                      |
+| `readwise.highlights.books`       | `list`, `get`, `update`                                                          |
+| `readwise.highlights.books.tags`  | `list`, `create`, `get`, `update`, `delete`                                      |
+| `readwise.highlights.dailyReview` | `get`, `complete`                                                                |
+| `readwise.reader`                 | `save`, `highlight`, `list`, `get`, `update`, `bulkUpdate`, `delete`, `listTags` |
+| `readwise.books`                  | `list`, `create`, `update`, `delete`                                             |
+| `readwise.books.lists`            | `list`, `create`, `update`, `delete`, `addBooks`, `removeBooks`                  |
+| `readwise.books.uploads`          | `upload`, `create`, `complete`, `list`                                           |
+| `readwise.books.sessions`         | `list`, `create`, `update`, `delete`                                             |
+| `readwise.books.stats`            | `byDay`, `summary`                                                               |
+| `readwise.books.publicTokens`     | `create`, `list`, `revoke`                                                       |
 
-Readwise has two kinds of books:
+There are two kinds of books:
 
 - `readwise.highlights.books` contains the sources of your highlights, including articles and podcasts.
-- `readwise.books` is your Readwise Books library. Its API is experimental, so Readwise can change it without notice.
+- `readwise.books` is your library in Books. Its API is experimental, so Readwise can change it without notice.
 
 Field names match the Readwise API, so they use underscores, as in `source_url`.
 
@@ -141,7 +141,7 @@ When Readwise returns an error, the SDK throws a `ReadwiseAPIError`:
 import { ReadwiseAPIError } from "readwise-sdk";
 
 try {
-  const review = await readwise.dailyReview.get();
+  const review = await readwise.highlights.dailyReview.get();
   console.log(review.highlights);
 } catch (error) {
   if (error instanceof ReadwiseAPIError && error.status === 404) {
@@ -181,7 +181,7 @@ const patientReadwise = new Readwise({
 To cancel a request, pass an `AbortSignal` as the last argument:
 
 ```ts
-const review = await readwise.dailyReview.get({
+const review = await readwise.highlights.dailyReview.get({
   signal: AbortSignal.timeout(5_000),
 });
 ```
@@ -243,7 +243,7 @@ This package replaces [readwise-reader-api](https://github.com/Scarvy/readwise-r
 | `readwise.highlights.export(filters)`                    | `readwise.highlights.export(filters).all()`                        |
 | `readwise.books.list(filters)`                           | `readwise.highlights.books.list(filters).all()`                    |
 | `readwise.books.details(id)`                             | `readwise.highlights.books.get(id)`                                |
-| `readwise.review.daily()`                                | `readwise.dailyReview.get()`                                       |
+| `readwise.review.daily()`                                | `readwise.highlights.dailyReview.get()`                            |
 | `reader.document.create(document)`                       | `readwise.reader.save(document)`                                   |
 | `reader.document.list(location, category, updatedAfter)` | `readwise.reader.list({ location, category, updatedAfter }).all()` |
 | `reader.document.id(id)`                                 | `readwise.reader.get(id)`                                          |

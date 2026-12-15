@@ -2,7 +2,6 @@ import { ReadwiseAPIError, ReadwiseError } from "./errors.ts";
 import { HttpClient, type HttpOptions, type RequestOptions } from "./http.ts";
 import { paginateByNextUrl, type PagedList } from "./pagination.ts";
 import { Books } from "./resources/books.ts";
-import { DailyReview } from "./resources/daily-review.ts";
 import { Highlights } from "./resources/highlights.ts";
 import { Reader } from "./resources/reader.ts";
 import type { QueryOf, Schemas } from "./types.ts";
@@ -22,25 +21,23 @@ export interface ReadwiseOptions extends HttpOptions {
 }
 
 /**
- * A client for the Readwise, Reader and Readwise Books APIs.
+ * A client for the Readwise products: Highlights, Reader and Books.
  *
  * @example
  * ```ts
  * import { Readwise } from "readwise-sdk";
  *
  * const readwise = new Readwise({ token: "YOUR_TOKEN" });
- * const review = await readwise.dailyReview.get();
+ * const review = await readwise.highlights.dailyReview.get();
  * ```
  */
 export class Readwise {
   readonly #http: HttpClient;
-  /** Your Readwise highlights. */
+  /** Your highlights, their sources and your daily review. */
   readonly highlights: Highlights;
-  /** Your daily review. */
-  readonly dailyReview: DailyReview;
   /** Your documents in Reader. */
   readonly reader: Reader;
-  /** Your Readwise Books library (experimental). */
+  /** Your library in Books (experimental). */
   readonly books: Books;
 
   /** @throws {@link ReadwiseError} if there is no token. */
@@ -60,7 +57,6 @@ export class Readwise {
       options,
     );
     this.highlights = new Highlights(this.#http);
-    this.dailyReview = new DailyReview(this.#http);
     this.reader = new Reader(this.#http);
     this.books = new Books(this.#http);
   }

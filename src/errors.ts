@@ -21,7 +21,7 @@ export class ReadwiseConnectionError extends ReadwiseError {
  * @example
  * ```ts
  * try {
- *   await readwise.dailyReview.get();
+ *   await readwise.highlights.dailyReview.get();
  * } catch (error) {
  *   if (error instanceof ReadwiseAPIError && error.status === 404) {
  *     console.log("There is no review today.");

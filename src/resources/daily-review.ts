@@ -1,6 +1,6 @@
 import type { HttpClient, RequestOptions } from "../http.ts";
 
-/** Read and complete the daily review. Available as `readwise.dailyReview`. */
+/** Read and complete the daily review. Available as `readwise.highlights.dailyReview`. */
 export class DailyReview {
   readonly #http: HttpClient;
   constructor(http: HttpClient) {

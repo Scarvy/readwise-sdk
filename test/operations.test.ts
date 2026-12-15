@@ -40,8 +40,8 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   await highlights.books.tags.update(1, 2, "y");
   await highlights.books.tags.delete(1, 2);
 
-  await readwise.dailyReview.get();
-  await readwise.dailyReview.complete();
+  await readwise.highlights.dailyReview.get();
+  await readwise.highlights.dailyReview.complete();
 
   await reader.save({ url: "https://example.com", should_clean_html: true });
   await reader.highlight({ parent_id: "a", content: "b" });

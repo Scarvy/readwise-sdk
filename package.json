@@ -1,7 +1,7 @@
 {
   "name": "readwise-sdk",
   "version": "0.1.0",
-  "description": "Unofficial TypeScript and JavaScript SDK for the Readwise, Reader and Readwise Books APIs",
+  "description": "Unofficial TypeScript and JavaScript SDK for Readwise: Highlights, Reader and Books",
   "keywords": [
     "readwise",
     "reader",

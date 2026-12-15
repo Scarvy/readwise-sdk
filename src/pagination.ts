@@ -46,7 +46,7 @@ export class PagedList<T> implements AsyncIterable<T> {
   }
 }
 
-/** Pagination for Readwise v2 lists, which use page numbers. */
+/** Pagination for Highlights lists, which use page numbers. */
 export function paginateByNumber<T>(
   load: (page: number) => Promise<{ results: T[]; next: string | null }>,
   firstPage = 1,
@@ -60,7 +60,7 @@ export function paginateByNumber<T>(
   });
 }
 
-/** Pagination for exports and Reader lists, which return the next `pageCursor`. */
+/** Pagination for the highlights export and Reader lists, which return the next `pageCursor`. */
 export function paginateByCursor<T, C extends string | number>(
   load: (
     cursor: C | undefined,

@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Check that a token is valid */
-        get: operations["readwiseCheckAuth"];
+        get: operations["checkAuth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -29,13 +29,13 @@ export interface paths {
             cookie?: never;
         };
         /** List highlights */
-        get: operations["readwiseListHighlights"];
+        get: operations["highlightsListHighlights"];
         put?: never;
         /**
          * Create highlights
          * @description Highlights are de-duplicated by title, author, text and source_url.
          */
-        post: operations["readwiseCreateHighlights"];
+        post: operations["highlightsCreateHighlights"];
         delete?: never;
         options?: never;
         head?: never;
@@ -50,15 +50,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a highlight */
-        get: operations["readwiseGetHighlight"];
+        get: operations["highlightsGetHighlight"];
         put?: never;
         post?: never;
         /** Delete a highlight */
-        delete: operations["readwiseDeleteHighlight"];
+        delete: operations["highlightsDeleteHighlight"];
         options?: never;
         head?: never;
         /** Update a highlight */
-        patch: operations["readwiseUpdateHighlight"];
+        patch: operations["highlightsUpdateHighlight"];
         trace?: never;
     };
     "/api/v2/highlights/{highlight_id}/tags/": {
@@ -69,10 +69,10 @@ export interface paths {
             cookie?: never;
         };
         /** List the tags of a highlight */
-        get: operations["readwiseListHighlightTags"];
+        get: operations["highlightsListHighlightTags"];
         put?: never;
         /** Add a tag to a highlight */
-        post: operations["readwiseCreateHighlightTag"];
+        post: operations["highlightsCreateHighlightTag"];
         delete?: never;
         options?: never;
         head?: never;
@@ -87,15 +87,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a tag of a highlight */
-        get: operations["readwiseGetHighlightTag"];
+        get: operations["highlightsGetHighlightTag"];
         put?: never;
         post?: never;
         /** Remove a tag from a highlight */
-        delete: operations["readwiseDeleteHighlightTag"];
+        delete: operations["highlightsDeleteHighlightTag"];
         options?: never;
         head?: never;
         /** Rename a tag of a highlight */
-        patch: operations["readwiseUpdateHighlightTag"];
+        patch: operations["highlightsUpdateHighlightTag"];
         trace?: never;
     };
     "/api/v2/books/": {
@@ -106,7 +106,7 @@ export interface paths {
             cookie?: never;
         };
         /** List books */
-        get: operations["readwiseListBooks"];
+        get: operations["highlightsListBooks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -123,14 +123,14 @@ export interface paths {
             cookie?: never;
         };
         /** Get a book */
-        get: operations["readwiseGetBook"];
+        get: operations["highlightsGetBook"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** Update a book */
-        patch: operations["readwiseUpdateBook"];
+        patch: operations["highlightsUpdateBook"];
         trace?: never;
     };
     "/api/v2/books/{book_id}/tags/": {
@@ -144,10 +144,10 @@ export interface paths {
          * List the tags of a book
          * @description Documented as a paginated object, but the API returns a plain array and ignores `page_size`.
          */
-        get: operations["readwiseListBookTags"];
+        get: operations["highlightsListBookTags"];
         put?: never;
         /** Add a tag to a book */
-        post: operations["readwiseCreateBookTag"];
+        post: operations["highlightsCreateBookTag"];
         delete?: never;
         options?: never;
         head?: never;
@@ -162,15 +162,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a tag of a book */
-        get: operations["readwiseGetBookTag"];
+        get: operations["highlightsGetBookTag"];
         put?: never;
         post?: never;
         /** Remove a tag from a book */
-        delete: operations["readwiseDeleteBookTag"];
+        delete: operations["highlightsDeleteBookTag"];
         options?: never;
         head?: never;
         /** Rename a tag of a book */
-        patch: operations["readwiseUpdateBookTag"];
+        patch: operations["highlightsUpdateBookTag"];
         trace?: never;
     };
     "/api/v2/export/": {
@@ -184,7 +184,7 @@ export interface paths {
          * Export books with their highlights
          * @description For a sync, read every page once without `updatedAfter`, then pass the time of your last sync.
          */
-        get: operations["readwiseExportHighlights"];
+        get: operations["highlightsExportHighlights"];
         put?: never;
         post?: never;
         delete?: never;
@@ -201,7 +201,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get the latest daily review */
-        get: operations["readwiseGetDailyReview"];
+        get: operations["highlightsGetDailyReview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -220,7 +220,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Mark the daily review complete */
-        post: operations["readwiseCompleteDailyReview"];
+        post: operations["highlightsCompleteDailyReview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -624,7 +624,7 @@ export interface webhooks {
         get?: never;
         put?: never;
         /** A highlight was created */
-        post: operations["onReadwiseHighlightCreated"];
+        post: operations["onHighlightCreated"];
         delete?: never;
         options?: never;
         head?: never;
@@ -787,20 +787,20 @@ export interface webhooks {
 }
 export interface components {
     schemas: {
-        /** @description Error body of the Readwise v2 and Reader v3 APIs. Only `detail` has been observed; validation errors may use other keys. */
+        /** @description Error body of the Highlights v2 and Reader v3 APIs. Only `detail` has been observed; validation errors may use other keys. */
         ApiError: {
             /** @description Explanation of the error. */
             detail?: string;
         } & {
             [key: string]: unknown;
         };
-        /** @description A tag on a Readwise highlight or book. */
-        ReadwiseTag: {
+        /** @description A tag on a highlight or a highlight book. */
+        HighlightTag: {
             id: number;
             name: string;
         };
-        /** @description A tag as embedded in a Readwise book. */
-        ReadwiseBookTag: components["schemas"]["ReadwiseTag"] & {
+        /** @description A tag as embedded in a highlight book. */
+        HighlightBookTag: components["schemas"]["HighlightTag"] & {
             /** @description Book id. Undocumented, but returned by the book list. */
             user_book?: number;
         };
@@ -847,7 +847,7 @@ export interface components {
             highlights: components["schemas"]["CreateHighlight"][];
         };
         /** @description A source of highlights: a book, article, tweet thread or podcast. Not the same as a `Book` in the Books API. */
-        ReadwiseBook: {
+        HighlightBook: {
             id: number;
             title: string;
             author: string | null;
@@ -864,18 +864,18 @@ export interface components {
             highlights_url: string;
             source_url: string | null;
             asin: string | null;
-            tags: components["schemas"]["ReadwiseBookTag"][];
+            tags: components["schemas"]["HighlightBookTag"][];
             document_note: string | null;
             /** @description Not shown in the documented detail and update responses. */
             resurface_weighting?: number;
             /** @description Not shown in the documented detail and update responses. */
             source_syncs_all_books_together?: boolean;
         };
-        CreatedHighlightsBook: components["schemas"]["ReadwiseBook"] & {
+        CreatedHighlightBook: components["schemas"]["HighlightBook"] & {
             /** @description Ids of the highlights this request created or updated. */
             modified_highlights: number[];
         };
-        ReadwiseHighlight: {
+        Highlight: {
             id: number;
             text: string;
             note: string | null;
@@ -892,7 +892,7 @@ export interface components {
             updated: string;
             book_id: number;
             external_id: string | null;
-            tags: components["schemas"]["ReadwiseTag"][];
+            tags: components["schemas"]["HighlightTag"][];
             end_location: number | null;
             readwise_url: string;
         };
@@ -905,7 +905,7 @@ export interface components {
             /** @enum {string} */
             color?: "yellow" | "blue" | "pink" | "orange" | "green" | "purple";
         };
-        ReadwiseHighlightPage: {
+        HighlightPage: {
             /** @description Total results across all pages. */
             count: number;
             /**
@@ -918,9 +918,9 @@ export interface components {
              * @description URL of the previous page, or null.
              */
             previous: string | null;
-            results: components["schemas"]["ReadwiseHighlight"][];
+            results: components["schemas"]["Highlight"][];
         };
-        ReadwiseBookPage: {
+        HighlightBookPage: {
             /** @description Total results across all pages. */
             count: number;
             /**
@@ -933,9 +933,9 @@ export interface components {
              * @description URL of the previous page, or null.
              */
             previous: string | null;
-            results: components["schemas"]["ReadwiseBook"][];
+            results: components["schemas"]["HighlightBook"][];
         };
-        ReadwiseTagPage: {
+        HighlightTagPage: {
             /** @description Total results across all pages. */
             count: number;
             /**
@@ -948,9 +948,9 @@ export interface components {
              * @description URL of the previous page, or null.
              */
             previous: string | null;
-            results: components["schemas"]["ReadwiseTag"][];
+            results: components["schemas"]["HighlightTag"][];
         };
-        UpdateReadwiseBookRequest: {
+        UpdateHighlightBookRequest: {
             /** @description Shown in place of the original title. */
             title_override?: string;
             /** @description Shown in place of the original author. */
@@ -960,11 +960,11 @@ export interface components {
             /** @description Base64 image or data URI. JPEG, PNG, GIF or WebP. null restores the default cover. */
             cover_image?: string | null;
         };
-        ReadwiseHighlightTagRequest: {
+        HighlightTagRequest: {
             /** @description Tag name. */
             name: string;
         };
-        ReadwiseBookTagRequest: {
+        HighlightBookTagRequest: {
             /** @description Tag name. */
             name: string;
         };
@@ -986,7 +986,7 @@ export interface components {
             end_location: number | null;
             url: string | null;
             book_id: number;
-            tags: components["schemas"]["ReadwiseTag"][];
+            tags: components["schemas"]["HighlightTag"][];
             is_favorite: boolean;
             is_discard: boolean;
             readwise_url: string;
@@ -1000,7 +1000,7 @@ export interface components {
             source: string;
             cover_image_url: string | null;
             unique_url: string | null;
-            book_tags: components["schemas"]["ReadwiseTag"][];
+            book_tags: components["schemas"]["HighlightTag"][];
             /** @enum {string} */
             category: "books" | "articles" | "tweets" | "supplementals" | "podcasts";
             document_note: string | null;
@@ -1285,7 +1285,7 @@ export interface components {
         BooksErrorResponse: {
             error: components["schemas"]["BooksError"];
         };
-        /** @description One edition in the Readwise Books catalog. */
+        /** @description One edition in the Books catalog. */
         Product: {
             /** @description Catalog product id. A string, because the value is too large for a JavaScript number. */
             id: string;
@@ -1307,7 +1307,7 @@ export interface components {
             cover_thumbnail_url: string | null;
             store_url: string | null;
         };
-        /** @description One entry in the user's Readwise Books library. */
+        /** @description One entry in the user's Books library. */
         Book: {
             id: number;
             title: string | null;
@@ -1831,7 +1831,7 @@ export interface components {
             /** Format: date-time */
             updated: string;
             book_id: number;
-            tags: components["schemas"]["ReadwiseTag"][];
+            tags: components["schemas"]["HighlightTag"][];
             /** @enum {string} */
             event_type: "readwise.highlight.created";
             /** @description Secret of the webhook. Compare it with the one shown in your webhook settings. */
@@ -1895,7 +1895,7 @@ export interface components {
                 "application/json": components["schemas"]["BooksErrorResponse"];
             };
         };
-        /** @description The token lacks the scope or does not publish this account, or the account does not have Readwise Books. */
+        /** @description The token lacks the scope or does not publish this account, or the account does not have Books. */
         BooksForbidden: {
             headers: {
                 [name: string]: unknown;
@@ -1950,7 +1950,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    readwiseCheckAuth: {
+    checkAuth: {
         parameters: {
             query?: never;
             header?: never;
@@ -1970,7 +1970,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseListHighlights: {
+    highlightsListHighlights: {
         parameters: {
             query?: {
                 /** @description Results per page. */
@@ -2000,7 +2000,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseHighlightPage"];
+                    "application/json": components["schemas"]["HighlightPage"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2008,7 +2008,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseCreateHighlights: {
+    highlightsCreateHighlights: {
         parameters: {
             query?: never;
             header?: never;
@@ -2027,7 +2027,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreatedHighlightsBook"][];
+                    "application/json": components["schemas"]["CreatedHighlightBook"][];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2035,7 +2035,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseGetHighlight: {
+    highlightsGetHighlight: {
         parameters: {
             query?: never;
             header?: never;
@@ -2053,7 +2053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseHighlight"];
+                    "application/json": components["schemas"]["Highlight"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2061,7 +2061,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseDeleteHighlight: {
+    highlightsDeleteHighlight: {
         parameters: {
             query?: never;
             header?: never;
@@ -2085,7 +2085,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseUpdateHighlight: {
+    highlightsUpdateHighlight: {
         parameters: {
             query?: never;
             header?: never;
@@ -2107,7 +2107,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseHighlight"];
+                    "application/json": components["schemas"]["Highlight"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2116,7 +2116,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseListHighlightTags: {
+    highlightsListHighlightTags: {
         parameters: {
             query?: {
                 /** @description Results per page. */
@@ -2139,7 +2139,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTagPage"];
+                    "application/json": components["schemas"]["HighlightTagPage"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2147,7 +2147,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseCreateHighlightTag: {
+    highlightsCreateHighlightTag: {
         parameters: {
             query?: never;
             header?: never;
@@ -2159,7 +2159,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReadwiseHighlightTagRequest"];
+                "application/json": components["schemas"]["HighlightTagRequest"];
             };
         };
         responses: {
@@ -2169,7 +2169,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2178,7 +2178,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseGetHighlightTag: {
+    highlightsGetHighlightTag: {
         parameters: {
             query?: never;
             header?: never;
@@ -2198,7 +2198,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2206,7 +2206,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseDeleteHighlightTag: {
+    highlightsDeleteHighlightTag: {
         parameters: {
             query?: never;
             header?: never;
@@ -2232,7 +2232,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseUpdateHighlightTag: {
+    highlightsUpdateHighlightTag: {
         parameters: {
             query?: never;
             header?: never;
@@ -2246,7 +2246,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReadwiseHighlightTagRequest"];
+                "application/json": components["schemas"]["HighlightTagRequest"];
             };
         };
         responses: {
@@ -2256,7 +2256,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2265,7 +2265,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseListBooks: {
+    highlightsListBooks: {
         parameters: {
             query?: {
                 /** @description Results per page. */
@@ -2296,7 +2296,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseBookPage"];
+                    "application/json": components["schemas"]["HighlightBookPage"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2304,12 +2304,12 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseGetBook: {
+    highlightsGetBook: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
             };
             cookie?: never;
@@ -2322,7 +2322,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseBook"];
+                    "application/json": components["schemas"]["HighlightBook"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2330,19 +2330,19 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseUpdateBook: {
+    highlightsUpdateBook: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateReadwiseBookRequest"];
+                "application/json": components["schemas"]["UpdateHighlightBookRequest"];
             };
         };
         responses: {
@@ -2352,7 +2352,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseBook"];
+                    "application/json": components["schemas"]["HighlightBook"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2361,12 +2361,12 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseListBookTags: {
+    highlightsListBookTags: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
             };
             cookie?: never;
@@ -2379,7 +2379,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"][];
+                    "application/json": components["schemas"]["HighlightTag"][];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2387,19 +2387,19 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseCreateBookTag: {
+    highlightsCreateBookTag: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReadwiseBookTagRequest"];
+                "application/json": components["schemas"]["HighlightBookTagRequest"];
             };
         };
         responses: {
@@ -2409,7 +2409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2418,12 +2418,12 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseGetBookTag: {
+    highlightsGetBookTag: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
                 /** @description Tag id. */
                 tag_id: number;
@@ -2438,7 +2438,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -2446,12 +2446,12 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseDeleteBookTag: {
+    highlightsDeleteBookTag: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
                 /** @description Tag id. */
                 tag_id: number;
@@ -2472,12 +2472,12 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseUpdateBookTag: {
+    highlightsUpdateBookTag: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Readwise book id (`user_book_id` in the export). */
+                /** @description Highlight book id (`user_book_id` in the export). */
                 book_id: number;
                 /** @description Tag id. */
                 tag_id: number;
@@ -2486,7 +2486,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReadwiseBookTagRequest"];
+                "application/json": components["schemas"]["HighlightBookTagRequest"];
             };
         };
         responses: {
@@ -2496,7 +2496,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadwiseTag"];
+                    "application/json": components["schemas"]["HighlightTag"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -2505,7 +2505,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseExportHighlights: {
+    highlightsExportHighlights: {
         parameters: {
             query?: {
                 /** @description Return only highlights updated after this time. */
@@ -2537,7 +2537,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseGetDailyReview: {
+    highlightsGetDailyReview: {
         parameters: {
             query?: never;
             header?: never;
@@ -2560,7 +2560,7 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
-    readwiseCompleteDailyReview: {
+    highlightsCompleteDailyReview: {
         parameters: {
             query?: never;
             header?: never;
@@ -3544,7 +3544,7 @@ export interface operations {
             500: components["responses"]["BooksServerError"];
         };
     };
-    onReadwiseHighlightCreated: {
+    onHighlightCreated: {
         parameters: {
             query?: never;
             header?: never;

@@ -5,6 +5,7 @@ import {
   type PagedList,
 } from "../pagination.ts";
 import type { QueryOf, Schemas } from "../types.ts";
+import { DailyReview } from "./daily-review.ts";
 
 const HIGHLIGHT = "/api/v2/highlights/{highlight_id}/";
 const HIGHLIGHT_TAGS = "/api/v2/highlights/{highlight_id}/tags/";
@@ -20,11 +21,14 @@ export class Highlights {
   readonly tags: HighlightTags;
   /** The books, articles, tweets and podcasts that your highlights come from. */
   readonly books: HighlightBooks;
+  /** Your daily review. */
+  readonly dailyReview: DailyReview;
 
   constructor(http: HttpClient) {
     this.#http = http;
     this.tags = new HighlightTags(http);
     this.books = new HighlightBooks(http);
+    this.dailyReview = new DailyReview(http);
   }
 
   /**
@@ -47,7 +51,7 @@ export class Highlights {
   create(
     highlights: Schemas["CreateHighlight"] | Schemas["CreateHighlight"][],
     options?: RequestOptions,
-  ): Promise<Schemas["CreatedHighlightsBook"][]> {
+  ): Promise<Schemas["CreatedHighlightBook"][]> {
     const body = { highlights: [highlights].flat() };
     return this.#http.request("post", "/api/v2/highlights/", { body }, options);
   }
@@ -59,9 +63,9 @@ export class Highlights {
    * {@link Highlights.export} instead.
    */
   list(
-    query: QueryOf<"readwiseListHighlights"> = {},
+    query: QueryOf<"highlightsListHighlights"> = {},
     options?: RequestOptions,
-  ): PagedList<Schemas["ReadwiseHighlight"]> {
+  ): PagedList<Schemas["Highlight"]> {
     return paginateByNumber(
       (page) =>
         this.#http.request(
@@ -88,7 +92,7 @@ export class Highlights {
    * ```
    */
   export(
-    query: QueryOf<"readwiseExportHighlights"> = {},
+    query: QueryOf<"highlightsExportHighlights"> = {},
     options?: RequestOptions,
   ): PagedList<Schemas["ExportedBook"]> {
     return paginateByCursor(
@@ -148,9 +152,9 @@ export class HighlightTags {
   /** Lists the tags on a highlight. */
   list(
     highlightId: number,
-    query: QueryOf<"readwiseListHighlightTags"> = {},
+    query: QueryOf<"highlightsListHighlightTags"> = {},
     options?: RequestOptions,
-  ): PagedList<Schemas["ReadwiseTag"]> {
+  ): PagedList<Schemas["HighlightTag"]> {
     return paginateByNumber(
       (page) =>
         this.#http.request(
@@ -213,7 +217,7 @@ export class HighlightTags {
  * Read and change the sources of your highlights, such as books and articles.
  * Available as `readwise.highlights.books`.
  *
- * To work with your Readwise Books library, use `readwise.books`.
+ * To work with your library in Books, use `readwise.books`.
  */
 export class HighlightBooks {
   readonly #http: HttpClient;
@@ -230,9 +234,9 @@ export class HighlightBooks {
    * minute.
    */
   list(
-    query: QueryOf<"readwiseListBooks"> = {},
+    query: QueryOf<"highlightsListBooks"> = {},
     options?: RequestOptions,
-  ): PagedList<Schemas["ReadwiseBook"]> {
+  ): PagedList<Schemas["HighlightBook"]> {
     return paginateByNumber(
       (page) =>
         this.#http.request(
@@ -258,7 +262,7 @@ export class HighlightBooks {
   /** Updates the title, author, category or cover of a book. */
   update(
     bookId: number,
-    body: Schemas["UpdateReadwiseBookRequest"],
+    body: Schemas["UpdateHighlightBookRequest"],
     options?: RequestOptions,
   ) {
     return this.#http.request(

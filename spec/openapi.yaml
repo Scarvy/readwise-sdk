@@ -2,11 +2,11 @@ openapi: 3.1.0
 info:
   title: Readwise APIs (unofficial)
   version: 0.1.0
-  summary: The Readwise, Reader and Readwise Books APIs in one description.
+  summary: The Highlights, Reader and Books APIs from Readwise in one description.
   description: |
     Unofficial. Written from the public documentation:
 
-    - Readwise API v2: https://readwise.io/api_deets
+    - Highlights API v2: https://readwise.io/api_deets
     - Reader API v3: https://readwise.io/reader_api
     - Books API v1: https://readwise.io/books_api (experimental, can change without notice)
     - Webhooks: https://docs.readwise.io/readwise/docs/webhooks
@@ -21,19 +21,19 @@ security:
   - accessToken: []
 tags:
   - name: Authentication
-    description: Readwise API v2
+    description: Highlights API v2
   - name: Highlights
-    description: Readwise API v2
+    description: Highlights API v2
   - name: Highlight tags
-    description: Readwise API v2
-  - name: Readwise books
-    description: Readwise API v2. Sources of highlights, not Books API books.
-  - name: Readwise book tags
-    description: Readwise API v2
+    description: Highlights API v2
+  - name: Highlight books
+    description: Highlights API v2. Sources of highlights, not the books in the Books API.
+  - name: Highlight book tags
+    description: Highlights API v2
   - name: Export
-    description: Readwise API v2
+    description: Highlights API v2
   - name: Daily review
-    description: Readwise API v2
+    description: Highlights API v2
   - name: Reader documents
     description: Reader API v3
   - name: Reader tags
@@ -57,7 +57,7 @@ tags:
 paths:
   /api/v2/auth/:
     get:
-      operationId: readwiseCheckAuth
+      operationId: checkAuth
       tags:
         - Authentication
       summary: Check that a token is valid
@@ -73,7 +73,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/highlights/:
     post:
-      operationId: readwiseCreateHighlights
+      operationId: highlightsCreateHighlights
       tags:
         - Highlights
       summary: Create highlights
@@ -95,7 +95,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CreatedHighlightsBook'
+                  $ref: '#/components/schemas/CreatedHighlightBook'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -103,7 +103,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     get:
-      operationId: readwiseListHighlights
+      operationId: highlightsListHighlights
       tags:
         - Highlights
       summary: List highlights
@@ -160,7 +160,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseHighlightPage'
+                $ref: '#/components/schemas/HighlightPage'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -169,7 +169,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/highlights/{highlight_id}/:
     get:
-      operationId: readwiseGetHighlight
+      operationId: highlightsGetHighlight
       tags:
         - Highlights
       summary: Get a highlight
@@ -189,7 +189,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseHighlight'
+                $ref: '#/components/schemas/Highlight'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -197,7 +197,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     patch:
-      operationId: readwiseUpdateHighlight
+      operationId: highlightsUpdateHighlight
       tags:
         - Highlights
       summary: Update a highlight
@@ -223,7 +223,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseHighlight'
+                $ref: '#/components/schemas/Highlight'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -233,7 +233,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
-      operationId: readwiseDeleteHighlight
+      operationId: highlightsDeleteHighlight
       tags:
         - Highlights
       summary: Delete a highlight
@@ -258,7 +258,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/highlights/{highlight_id}/tags/:
     get:
-      operationId: readwiseListHighlightTags
+      operationId: highlightsListHighlightTags
       tags:
         - Highlight tags
       summary: List the tags of a highlight
@@ -292,7 +292,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTagPage'
+                $ref: '#/components/schemas/HighlightTagPage'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -300,7 +300,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     post:
-      operationId: readwiseCreateHighlightTag
+      operationId: highlightsCreateHighlightTag
       tags:
         - Highlight tags
       summary: Add a tag to a highlight
@@ -319,14 +319,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReadwiseHighlightTagRequest'
+              $ref: '#/components/schemas/HighlightTagRequest'
       responses:
         '200':
           description: The tag.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -337,7 +337,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/highlights/{highlight_id}/tags/{tag_id}/:
     get:
-      operationId: readwiseGetHighlightTag
+      operationId: highlightsGetHighlightTag
       tags:
         - Highlight tags
       summary: Get a tag of a highlight
@@ -363,7 +363,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -371,7 +371,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     patch:
-      operationId: readwiseUpdateHighlightTag
+      operationId: highlightsUpdateHighlightTag
       tags:
         - Highlight tags
       summary: Rename a tag of a highlight
@@ -396,14 +396,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReadwiseHighlightTagRequest'
+              $ref: '#/components/schemas/HighlightTagRequest'
       responses:
         '200':
           description: The updated tag.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -413,7 +413,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
-      operationId: readwiseDeleteHighlightTag
+      operationId: highlightsDeleteHighlightTag
       tags:
         - Highlight tags
       summary: Remove a tag from a highlight
@@ -444,9 +444,9 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/books/:
     get:
-      operationId: readwiseListBooks
+      operationId: highlightsListBooks
       tags:
-        - Readwise books
+        - Highlight books
       summary: List books
       x-rate-limit:
         requests: 20
@@ -511,7 +511,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseBookPage'
+                $ref: '#/components/schemas/HighlightBookPage'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -520,9 +520,9 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/books/{book_id}/:
     get:
-      operationId: readwiseGetBook
+      operationId: highlightsGetBook
       tags:
-        - Readwise books
+        - Highlight books
       summary: Get a book
       x-rate-limit:
         requests: 240
@@ -531,7 +531,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
       responses:
@@ -540,7 +540,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseBook'
+                $ref: '#/components/schemas/HighlightBook'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -548,9 +548,9 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     patch:
-      operationId: readwiseUpdateBook
+      operationId: highlightsUpdateBook
       tags:
-        - Readwise books
+        - Highlight books
       summary: Update a book
       x-rate-limit:
         requests: 240
@@ -559,7 +559,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
       requestBody:
@@ -567,14 +567,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateReadwiseBookRequest'
+              $ref: '#/components/schemas/UpdateHighlightBookRequest'
       responses:
         '200':
           description: The updated book.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseBook'
+                $ref: '#/components/schemas/HighlightBook'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -585,9 +585,9 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/books/{book_id}/tags/:
     get:
-      operationId: readwiseListBookTags
+      operationId: highlightsListBookTags
       tags:
-        - Readwise book tags
+        - Highlight book tags
       summary: List the tags of a book
       description: Documented as a paginated object, but the API returns a plain array and ignores `page_size`.
       x-rate-limit:
@@ -597,7 +597,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
       responses:
@@ -608,7 +608,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ReadwiseTag'
+                  $ref: '#/components/schemas/HighlightTag'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -616,9 +616,9 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     post:
-      operationId: readwiseCreateBookTag
+      operationId: highlightsCreateBookTag
       tags:
-        - Readwise book tags
+        - Highlight book tags
       summary: Add a tag to a book
       x-rate-limit:
         requests: 240
@@ -627,7 +627,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
       requestBody:
@@ -635,14 +635,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReadwiseBookTagRequest'
+              $ref: '#/components/schemas/HighlightBookTagRequest'
       responses:
         '200':
           description: The tag.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -653,9 +653,9 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/books/{book_id}/tags/{tag_id}/:
     get:
-      operationId: readwiseGetBookTag
+      operationId: highlightsGetBookTag
       tags:
-        - Readwise book tags
+        - Highlight book tags
       summary: Get a tag of a book
       x-rate-limit:
         requests: 240
@@ -664,7 +664,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
         - name: tag_id
@@ -679,7 +679,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -687,9 +687,9 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     patch:
-      operationId: readwiseUpdateBookTag
+      operationId: highlightsUpdateBookTag
       tags:
-        - Readwise book tags
+        - Highlight book tags
       summary: Rename a tag of a book
       x-rate-limit:
         requests: 240
@@ -698,7 +698,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
         - name: tag_id
@@ -712,14 +712,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReadwiseBookTagRequest'
+              $ref: '#/components/schemas/HighlightBookTagRequest'
       responses:
         '200':
           description: The updated tag.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReadwiseTag'
+                $ref: '#/components/schemas/HighlightTag'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -729,9 +729,9 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
     delete:
-      operationId: readwiseDeleteBookTag
+      operationId: highlightsDeleteBookTag
       tags:
-        - Readwise book tags
+        - Highlight book tags
       summary: Remove a tag from a book
       x-rate-limit:
         requests: 240
@@ -740,7 +740,7 @@ paths:
         - name: book_id
           in: path
           required: true
-          description: Readwise book id (`user_book_id` in the export).
+          description: Highlight book id (`user_book_id` in the export).
           schema:
             type: integer
         - name: tag_id
@@ -760,7 +760,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/export/:
     get:
-      operationId: readwiseExportHighlights
+      operationId: highlightsExportHighlights
       tags:
         - Export
       summary: Export books with their highlights
@@ -812,7 +812,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/review/:
     get:
-      operationId: readwiseGetDailyReview
+      operationId: highlightsGetDailyReview
       tags:
         - Daily review
       summary: Get the latest daily review
@@ -834,7 +834,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
   /api/v2/review/complete/:
     post:
-      operationId: readwiseCompleteDailyReview
+      operationId: highlightsCompleteDailyReview
       tags:
         - Daily review
       summary: Mark the daily review complete
@@ -2369,7 +2369,7 @@ paths:
 webhooks:
   readwise.highlight.created:
     post:
-      operationId: onReadwiseHighlightCreated
+      operationId: onHighlightCreated
       tags:
         - Webhooks
       summary: A highlight was created
@@ -2593,7 +2593,7 @@ components:
             $ref: '#/components/schemas/BooksErrorResponse'
     BooksForbidden:
       description: The token lacks the scope or does not publish this account, or the account does not
-        have Readwise Books.
+        have Books.
       content:
         application/json:
           schema:
@@ -2630,16 +2630,16 @@ components:
   schemas:
     ApiError:
       type: object
-      description: Error body of the Readwise v2 and Reader v3 APIs. Only `detail` has been observed;
+      description: Error body of the Highlights v2 and Reader v3 APIs. Only `detail` has been observed;
         validation errors may use other keys.
       properties:
         detail:
           type: string
           description: Explanation of the error.
       additionalProperties: true
-    ReadwiseTag:
+    HighlightTag:
       type: object
-      description: A tag on a Readwise highlight or book.
+      description: A tag on a highlight or a highlight book.
       required:
         - id
         - name
@@ -2648,10 +2648,10 @@ components:
           type: integer
         name:
           type: string
-    ReadwiseBookTag:
-      description: A tag as embedded in a Readwise book.
+    HighlightBookTag:
+      description: A tag as embedded in a highlight book.
       allOf:
-        - $ref: '#/components/schemas/ReadwiseTag'
+        - $ref: '#/components/schemas/HighlightTag'
         - type: object
           properties:
             user_book:
@@ -2737,7 +2737,7 @@ components:
           items:
             $ref: '#/components/schemas/CreateHighlight'
           minItems: 1
-    ReadwiseBook:
+    HighlightBook:
       type: object
       description: 'A source of highlights: a book, article, tweet thread or podcast. Not the same as
         a `Book` in the Books API.'
@@ -2806,7 +2806,7 @@ components:
         tags:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseBookTag'
+            $ref: '#/components/schemas/HighlightBookTag'
         document_note:
           type:
             - string
@@ -2817,9 +2817,9 @@ components:
         source_syncs_all_books_together:
           type: boolean
           description: Not shown in the documented detail and update responses.
-    CreatedHighlightsBook:
+    CreatedHighlightBook:
       allOf:
-        - $ref: '#/components/schemas/ReadwiseBook'
+        - $ref: '#/components/schemas/HighlightBook'
         - type: object
           required:
             - modified_highlights
@@ -2829,7 +2829,7 @@ components:
               description: Ids of the highlights this request created or updated.
               items:
                 type: integer
-    ReadwiseHighlight:
+    Highlight:
       type: object
       required:
         - id
@@ -2893,7 +2893,7 @@ components:
         tags:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseTag'
+            $ref: '#/components/schemas/HighlightTag'
         end_location:
           type:
             - integer
@@ -2922,7 +2922,7 @@ components:
             - green
             - purple
       minProperties: 1
-    ReadwiseHighlightPage:
+    HighlightPage:
       type: object
       required:
         - count
@@ -2948,8 +2948,8 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseHighlight'
-    ReadwiseBookPage:
+            $ref: '#/components/schemas/Highlight'
+    HighlightBookPage:
       type: object
       required:
         - count
@@ -2975,8 +2975,8 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseBook'
-    ReadwiseTagPage:
+            $ref: '#/components/schemas/HighlightBook'
+    HighlightTagPage:
       type: object
       required:
         - count
@@ -3002,8 +3002,8 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseTag'
-    UpdateReadwiseBookRequest:
+            $ref: '#/components/schemas/HighlightTag'
+    UpdateHighlightBookRequest:
       type: object
       properties:
         title_override:
@@ -3025,7 +3025,7 @@ components:
             - 'null'
           description: Base64 image or data URI. JPEG, PNG, GIF or WebP. null restores the default cover.
       minProperties: 1
-    ReadwiseHighlightTagRequest:
+    HighlightTagRequest:
       type: object
       required:
         - name
@@ -3034,7 +3034,7 @@ components:
           type: string
           description: Tag name.
           maxLength: 127
-    ReadwiseBookTagRequest:
+    HighlightBookTagRequest:
       type: object
       required:
         - name
@@ -3115,7 +3115,7 @@ components:
         tags:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseTag'
+            $ref: '#/components/schemas/HighlightTag'
         is_favorite:
           type: boolean
         is_discard:
@@ -3168,7 +3168,7 @@ components:
         book_tags:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseTag'
+            $ref: '#/components/schemas/HighlightTag'
         category:
           type: string
           enum:
@@ -3888,7 +3888,7 @@ components:
           $ref: '#/components/schemas/BooksError'
     Product:
       type: object
-      description: One edition in the Readwise Books catalog.
+      description: One edition in the Books catalog.
       required:
         - id
         - title
@@ -3970,7 +3970,7 @@ components:
             - 'null'
     Book:
       type: object
-      description: One entry in the user's Readwise Books library.
+      description: One entry in the user's Books library.
       required:
         - id
         - title
@@ -5416,7 +5416,7 @@ components:
         tags:
           type: array
           items:
-            $ref: '#/components/schemas/ReadwiseTag'
+            $ref: '#/components/schemas/HighlightTag'
         event_type:
           type: string
           enum:
