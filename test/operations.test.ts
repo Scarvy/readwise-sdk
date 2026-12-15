@@ -31,14 +31,17 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   await highlights.tags.get(1, 2);
   await highlights.tags.update(1, 2, "y");
   await highlights.tags.delete(1, 2);
-  await highlights.books.list({ category: "articles" }).all();
-  await highlights.books.get(1);
-  await highlights.books.update(1, { title_override: "x", cover_image: null });
-  await highlights.books.tags.list(1);
-  await highlights.books.tags.create(1, "x");
-  await highlights.books.tags.get(1, 2);
-  await highlights.books.tags.update(1, 2, "y");
-  await highlights.books.tags.delete(1, 2);
+  await highlights.library.list({ category: "articles" }).all();
+  await highlights.library.get(1);
+  await highlights.library.update(1, {
+    title_override: "x",
+    cover_image: null,
+  });
+  await highlights.library.tags.list(1);
+  await highlights.library.tags.create(1, "x");
+  await highlights.library.tags.get(1, 2);
+  await highlights.library.tags.update(1, 2, "y");
+  await highlights.library.tags.delete(1, 2);
 
   await readwise.highlights.dailyReview.get();
   await readwise.highlights.dailyReview.complete();

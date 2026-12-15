@@ -4,7 +4,7 @@ import { paginateByNextUrl, type PagedList } from "../pagination.ts";
 import type { QueryOf, Schemas } from "../types.ts";
 
 /**
- * Read and change your library in Books. Available as `readwise.books`.
+ * Read and change your books in the Books product. Available as `readwise.books`.
  *
  * The Books API is experimental, so Readwise can change it without notice.
  *
@@ -34,7 +34,7 @@ export class Books {
   }
 
   /**
-   * Lists the books in your library, with optional filters.
+   * Lists your books, with optional filters.
    *
    * This includes deleted books unless you filter by `status`.
    */
@@ -55,7 +55,7 @@ export class Books {
   }
 
   /**
-   * Adds up to 10 books to your library.
+   * Adds up to 10 books.
    *
    * If you already have a book, Readwise updates it and returns the status
    * `existing`.
@@ -145,7 +145,7 @@ export class BookLists {
   }
 
   /**
-   * Deletes a list. The books stay in your library.
+   * Deletes a list. The books themselves are not deleted.
    *
    * @returns The deleted list.
    */
@@ -169,7 +169,7 @@ export class BookLists {
     return results;
   }
 
-  /** Removes up to 100 books from a list. The books stay in your library. */
+  /** Removes up to 100 books from a list. The books themselves are not deleted. */
   async removeBooks(id: string, ids: number[], options?: RequestOptions) {
     const { results } = await this.#http.request(
       "delete",
@@ -191,7 +191,7 @@ export interface UploadInput {
   status?: Schemas["CompleteUploadItem"]["status"];
 }
 
-/** Upload EPUB files to your library. Available as `readwise.books.uploads`. */
+/** Upload EPUB files to Books. Available as `readwise.books.uploads`. */
 export class BookUploads {
   readonly #http: HttpClient;
   constructor(http: HttpClient) {
@@ -199,7 +199,7 @@ export class BookUploads {
   }
 
   /**
-   * Uploads an EPUB file and adds it to your library.
+   * Uploads an EPUB file and adds it to your books.
    *
    * Readwise processes the file after this method returns. The book is available
    * when {@link BookUploads.list} shows the upload as `ready`.
@@ -263,7 +263,7 @@ export class BookUploads {
     return results;
   }
 
-  /** Adds up to 10 uploaded files to your library. */
+  /** Adds up to 10 uploaded files to your books. */
   async complete(
     items: Schemas["CompleteUploadItem"][],
     options?: RequestOptions,

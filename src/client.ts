@@ -33,11 +33,11 @@ export interface ReadwiseOptions extends HttpOptions {
  */
 export class Readwise {
   readonly #http: HttpClient;
-  /** Your highlights, their sources and your daily review. */
+  /** Your highlights, library and daily review. */
   readonly highlights: Highlights;
   /** Your documents in Reader. */
   readonly reader: Reader;
-  /** Your library in Books (experimental). */
+  /** Your books and reading sessions in Books (experimental). */
   readonly books: Books;
 
   /** @throws {@link ReadwiseError} if there is no token. */

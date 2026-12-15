@@ -20,14 +20,14 @@ export class Highlights {
   /** Tags on a highlight. */
   readonly tags: HighlightTags;
   /** The books, articles, tweets and podcasts that your highlights come from. */
-  readonly books: HighlightBooks;
+  readonly library: HighlightLibrary;
   /** Your daily review. */
   readonly dailyReview: DailyReview;
 
   constructor(http: HttpClient) {
     this.#http = http;
     this.tags = new HighlightTags(http);
-    this.books = new HighlightBooks(http);
+    this.library = new HighlightLibrary(http);
     this.dailyReview = new DailyReview(http);
   }
 
@@ -214,19 +214,20 @@ export class HighlightTags {
 }
 
 /**
- * Read and change the sources of your highlights, such as books and articles.
- * Available as `readwise.highlights.books`.
+ * Read and change your library: the books, articles, tweets and podcasts that your
+ * highlights come from. Available as `readwise.highlights.library`.
  *
- * To work with your library in Books, use `readwise.books`.
+ * The API calls each of these a book, whatever its type. For the Books product, use
+ * `readwise.books`.
  */
-export class HighlightBooks {
+export class HighlightLibrary {
   readonly #http: HttpClient;
   /** Tags on a book. */
-  readonly tags: HighlightBookTags;
+  readonly tags: LibraryTags;
 
   constructor(http: HttpClient) {
     this.#http = http;
-    this.tags = new HighlightBookTags(http);
+    this.tags = new LibraryTags(http);
   }
 
   /**
@@ -274,8 +275,8 @@ export class HighlightBooks {
   }
 }
 
-/** Read and change the tags on a book. Available as `readwise.highlights.books.tags`. */
-export class HighlightBookTags {
+/** Read and change the tags on a book. Available as `readwise.highlights.library.tags`. */
+export class LibraryTags {
   readonly #http: HttpClient;
   constructor(http: HttpClient) {
     this.#http = http;
