@@ -5,7 +5,6 @@ import {
   type PagedList,
 } from "../pagination.ts";
 import type { QueryOf, Schemas } from "../types.ts";
-import { DailyReview } from "./daily-review.ts";
 
 const HIGHLIGHT = "/api/v2/highlights/{highlight_id}/";
 const HIGHLIGHT_TAGS = "/api/v2/highlights/{highlight_id}/tags/";
@@ -335,5 +334,27 @@ export class LibraryTags {
       { path: { book_id: bookId, tag_id: tagId } },
       options,
     );
+  }
+}
+
+/** Read and complete the daily review. Available as `readwise.highlights.dailyReview`. */
+export class DailyReview {
+  readonly #http: HttpClient;
+  constructor(http: HttpClient) {
+    this.#http = http;
+  }
+
+  /**
+   * Gets the latest daily review.
+   *
+   * @throws {@link ReadwiseAPIError} with status 404 if there is no review.
+   */
+  get(options?: RequestOptions) {
+    return this.#http.request("get", "/api/v2/review/", {}, options);
+  }
+
+  /** Marks the daily review as complete. */
+  complete(options?: RequestOptions) {
+    return this.#http.request("post", "/api/v2/review/complete/", {}, options);
   }
 }
