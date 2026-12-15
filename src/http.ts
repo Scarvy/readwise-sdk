@@ -14,13 +14,13 @@ type MethodOf<P extends keyof paths> = {
 }[Method];
 
 type PathParams<O> = O extends { parameters: { path: infer T } } ? T : never;
-type Body<O> = O extends {
+type RequestBody<O> = O extends {
   requestBody: { content: { "application/json": infer T } };
 }
   ? T
   : never;
 type Query<O> = O extends { parameters: { query?: infer T } } ? T : never;
-type Result<O> = O extends { responses: infer R }
+type ResponseBody<O> = O extends { responses: infer R }
   ? {
       [S in keyof R & SuccessStatus]: R[S] extends {
         content: { "application/json": infer T };
@@ -30,28 +30,36 @@ type Result<O> = O extends { responses: infer R }
     }[keyof R & SuccessStatus]
   : never;
 
-type Input<O> = { query?: Query<O> } & ([PathParams<O>] extends [never]
+type RequestInput<O> = { query?: Query<O> } & ([PathParams<O>] extends [never]
   ? { path?: undefined }
   : { path: PathParams<O> }) &
-  ([Body<O>] extends [never] ? { body?: undefined } : { body: Body<O> });
+  ([RequestBody<O>] extends [never]
+    ? { body?: undefined }
+    : { body: RequestBody<O> });
 
+/** Options for a single request. */
 export interface RequestOptions {
-  /** Cancels the request, including any wait before a retry. */
+  /** Cancels the request, including any retries. */
   signal?: AbortSignal;
 }
 
+/** Options for every request that a client makes. */
 export interface HttpOptions {
-  /** Defaults to `https://readwise.io`. */
+  /** The address of the API. Defaults to `https://readwise.io`. */
   baseUrl?: string;
-  /** Retries after the first attempt. Defaults to 3. */
+  /** How many times to retry a failed request. Defaults to 3. */
   maxRetries?: number;
-  /** Longest `Retry-After` to wait for before throwing. Defaults to 90 seconds. */
+  /**
+   * The longest time to wait when Readwise limits the request rate, in seconds.
+   * Defaults to 90.
+   */
   maxRetryAfterSeconds?: number;
-  /** Time limit of each attempt. Defaults to 60 seconds. */
+  /** How long to wait for a response, in milliseconds. Defaults to 60,000. */
   timeoutMs?: number;
 }
 
-export class Http {
+/** Sends requests and retries them when it is safe to do so. */
+export class HttpClient {
   readonly #headers: Record<string, string>;
   readonly #baseUrl: string;
   readonly #maxRetries: number;
@@ -66,22 +74,23 @@ export class Http {
     this.#timeoutMs = options.timeoutMs ?? 60_000;
   }
 
-  /** Sends a request that the spec defines and returns the response body. */
+  /** Sends a request and returns the response body. The types come from the spec. */
   async request<P extends keyof paths, M extends MethodOf<P>>(
     method: M,
     path: P,
-    input: Input<paths[P][M]>,
+    input: RequestInput<paths[P][M]>,
     options?: RequestOptions,
-  ): Promise<Result<paths[P][M]>> {
+  ): Promise<ResponseBody<paths[P][M]>> {
     return (await this.requestWithStatus(method, path, input, options)).data;
   }
 
+  /** Like `request`, but also returns the HTTP status. */
   async requestWithStatus<P extends keyof paths, M extends MethodOf<P>>(
     method: M,
     path: P,
-    input: Input<paths[P][M]>,
+    input: RequestInput<paths[P][M]>,
     options: RequestOptions = {},
-  ): Promise<{ status: number; data: Result<paths[P][M]> }> {
+  ): Promise<{ status: number; data: ResponseBody<paths[P][M]> }> {
     const url =
       this.#baseUrl +
       fillPath(path, input.path) +
@@ -95,7 +104,7 @@ export class Http {
       body: JSON.stringify(input.body),
     };
     const { status, body } = await this.#send(url, init, options.signal);
-    return { status, data: body as Result<paths[P][M]> };
+    return { status, data: body as ResponseBody<paths[P][M]> };
   }
 
   async #send(url: string, init: RequestInit, signal?: AbortSignal) {

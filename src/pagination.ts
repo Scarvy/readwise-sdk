@@ -1,13 +1,21 @@
 /**
- * A list that loads its pages as you read them. Nothing is requested until you
- * iterate it or call a method.
+ * A list that loads one page at a time, as you read it.
  *
+ * No request is sent until you loop over the list or call one of its methods.
+ *
+ * @example
  * ```ts
- * for await (const highlight of readwise.highlights.list()) { ... }
+ * // Read the items one by one.
+ * for await (const highlight of readwise.highlights.list()) {
+ *   console.log(highlight.text);
+ * }
+ *
+ * // Or load them all into an array.
+ * const highlights = await readwise.highlights.list().all();
  * ```
  */
 export class PagedList<T> implements AsyncIterable<T> {
-  /** Reads one page at a time. */
+  /** Loops over the pages instead of the items. Each page is an array. */
   readonly pages: () => AsyncGenerator<T[], void, undefined>;
 
   /** @internal */
@@ -19,22 +27,27 @@ export class PagedList<T> implements AsyncIterable<T> {
     for await (const page of this.pages()) yield* page;
   }
 
-  /** Loads every page. On a large library this can wait on rate limits. */
+  /**
+   * Loads every page and returns all the items.
+   *
+   * This can take several minutes for a large library, because Readwise limits how
+   * often you can request a page.
+   */
   async all(): Promise<T[]> {
     const items: T[] = [];
     for await (const item of this) items.push(item);
     return items;
   }
 
-  /** Loads only the first page. */
+  /** Loads the first page and returns its items. */
   async firstPage(): Promise<T[]> {
     const { value } = await this.pages().next();
     return value ?? [];
   }
 }
 
-/** Readwise v2 lists: `page=2` while there is a `next` URL. */
-export function byPageNumber<T>(
+/** Pagination for Readwise v2 lists, which use page numbers. */
+export function paginateByNumber<T>(
   load: (page: number) => Promise<{ results: T[]; next: string | null }>,
   firstPage = 1,
 ): PagedList<T> {
@@ -47,8 +60,8 @@ export function byPageNumber<T>(
   });
 }
 
-/** Export and Reader v3 lists: `pageCursor` from `nextPageCursor`. */
-export function byPageCursor<T, C extends string | number>(
+/** Pagination for exports and Reader lists, which return the next `pageCursor`. */
+export function paginateByCursor<T, C extends string | number>(
   load: (
     cursor: C | undefined,
   ) => Promise<{ results: T[]; nextPageCursor: C | null }>,
@@ -65,16 +78,18 @@ export function byPageCursor<T, C extends string | number>(
 }
 
 /**
- * Books API lists. Only the cursor is taken from the `next` URL, so the
- * credential is never sent to a URL that came from a response.
+ * Pagination for the Books API, which returns the URL of the next page.
+ *
+ * This takes only the cursor from the URL, so your token is never sent to an address
+ * that came from a response.
  */
-export function byNextUrl<T>(
+export function paginateByNextUrl<T>(
   load: (
     cursor: string | undefined,
   ) => Promise<{ results: T[]; next: string | null }>,
   firstCursor?: string,
 ): PagedList<T> {
-  return byPageCursor(async (cursor) => {
+  return paginateByCursor(async (cursor) => {
     const { results, next } = await load(cursor);
     return {
       results,

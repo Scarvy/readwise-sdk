@@ -7,7 +7,7 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   const server = await startMockServer();
   t.after(server.close);
   const { baseUrl } = server;
-  const r = new Readwise({ token: "test", baseUrl });
+  const readwise = new Readwise({ token: "test", baseUrl });
   const feed = new ReadwisePublicFeed({
     publicToken: "public",
     profileId: 7,
@@ -15,9 +15,9 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   });
   const time = "2026-09-10T20:14:05Z";
 
-  await r.checkAuth();
+  await readwise.checkAuth();
 
-  const { highlights, reader, books } = r;
+  const { highlights, reader, books } = readwise;
   await highlights.create({ text: "a", title: "b", highlighted_at: time });
   await highlights.list({ page_size: 10, updated__gt: time }).all();
   await highlights
@@ -40,8 +40,8 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   await highlights.books.tags.update(1, 2, "y");
   await highlights.books.tags.delete(1, 2);
 
-  await r.dailyReview.get();
-  await r.dailyReview.complete();
+  await readwise.dailyReview.get();
+  await readwise.dailyReview.complete();
 
   await reader.save({ url: "https://example.com", should_clean_html: true });
   await reader.highlight({ parent_id: "a", content: "b" });
@@ -52,7 +52,7 @@ test("every operation in the spec is covered by a valid request", async (t) => {
   await reader.update("abc", { seen: true, reading_progress: 0.5 });
   await reader.bulkUpdate([{ id: "abc", location: "archive" }]);
   await reader.delete("abc");
-  await reader.tags().all();
+  await reader.listTags().all();
 
   await books
     .list({ ids: [1, 2], isbns: ["9780141439549"], order: "updated" })

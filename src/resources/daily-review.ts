@@ -1,18 +1,22 @@
-import type { Http, RequestOptions } from "../http.ts";
+import type { HttpClient, RequestOptions } from "../http.ts";
 
-/** The Readwise daily review (API v2). */
+/** Read and complete the daily review. Available as `readwise.dailyReview`. */
 export class DailyReview {
-  readonly #http: Http;
-  constructor(http: Http) {
+  readonly #http: HttpClient;
+  constructor(http: HttpClient) {
     this.#http = http;
   }
 
-  /** Returns the latest review. Throws a 404 `ReadwiseAPIError` without one. */
+  /**
+   * Gets the latest daily review.
+   *
+   * @throws {@link ReadwiseAPIError} with status 404 if there is no review.
+   */
   get(options?: RequestOptions) {
     return this.#http.request("get", "/api/v2/review/", {}, options);
   }
 
-  /** Marks the review complete. */
+  /** Marks the daily review as complete. */
   complete(options?: RequestOptions) {
     return this.#http.request("post", "/api/v2/review/complete/", {}, options);
   }

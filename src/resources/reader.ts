@@ -1,18 +1,38 @@
-import type { Http, RequestOptions } from "../http.ts";
-import { byPageCursor, type PagedList } from "../pagination.ts";
+import type { HttpClient, RequestOptions } from "../http.ts";
+import { paginateByCursor, type PagedList } from "../pagination.ts";
 import type { QueryOf, Schemas } from "../types.ts";
 
-/** Whether the request made something new, next to its id and URL. */
-export type SaveResult = Schemas["SavedDocument"] & { created: boolean };
+/** A saved document or highlight. */
+export type SaveResult = Schemas["SavedDocument"] & {
+  /** False if it was already in Reader. */
+  created: boolean;
+};
 
-/** Documents in Reader (API v3). Highlights and notes are documents too. */
+/**
+ * Save, read and change documents in Reader. Available as `readwise.reader`.
+ *
+ * Highlights and notes in Reader are also documents. Their `parent_id` is the ID of
+ * the document or highlight that they belong to.
+ */
 export class Reader {
-  readonly #http: Http;
-  constructor(http: Http) {
+  readonly #http: HttpClient;
+  constructor(http: HttpClient) {
     this.#http = http;
   }
 
-  /** Saves a document. `created` is false when Reader already had it. */
+  /**
+   * Saves a document to Reader.
+   *
+   * If you leave out `html`, Reader downloads the page from the URL.
+   *
+   * @example
+   * ```ts
+   * const { id, created } = await readwise.reader.save({
+   *   url: "https://example.com/article",
+   *   tags: ["to-read"],
+   * });
+   * ```
+   */
   save(
     document: Schemas["SaveDocumentRequest"],
     options?: RequestOptions,
@@ -20,7 +40,13 @@ export class Reader {
     return this.#save(document, options);
   }
 
-  /** Highlights a passage of a document that is already in Reader. */
+  /**
+   * Highlights a passage in a document that is already in Reader.
+   *
+   * The `content` must match the text of the document.
+   *
+   * @throws {@link ReadwiseAPIError} with status 400 if the passage is not found.
+   */
   highlight(
     highlight: Schemas["SaveHighlightRequest"],
     options?: RequestOptions,
@@ -29,14 +55,23 @@ export class Reader {
   }
 
   /**
-   * Lists documents. Without a `location` this includes the feed, and it
-   * includes highlights and notes, which have a `parent_id`.
+   * Lists documents, with optional filters.
+   *
+   * Without filters, the list includes your feed, highlights and notes. Readwise
+   * allows 20 of these requests per minute.
+   *
+   * @example
+   * ```ts
+   * for await (const document of readwise.reader.list({ location: "later" })) {
+   *   console.log(document.title);
+   * }
+   * ```
    */
   list(
     query: QueryOf<"readerListDocuments"> = {},
     options?: RequestOptions,
   ): PagedList<Schemas["ReaderDocument"]> {
-    return byPageCursor(
+    return paginateByCursor(
       (pageCursor: string | undefined) =>
         this.#http.request(
           "get",
@@ -48,7 +83,11 @@ export class Reader {
     );
   }
 
-  /** Returns one document, or null when there is none with this id. */
+  /**
+   * Gets a document by its ID.
+   *
+   * @returns The document, or `null` if it does not exist.
+   */
   async get(
     id: string,
     query: Pick<
@@ -68,20 +107,30 @@ export class Reader {
     return results[0] ?? null;
   }
 
+  /**
+   * Updates a document. Fields that you leave out stay the same.
+   *
+   * If you pass `tags`, they replace all the existing tags. On a highlight, you can
+   * only change `notes` and `tags`.
+   */
   update(
-    document_id: string,
+    documentId: string,
     body: Schemas["UpdateDocumentRequest"],
     options?: RequestOptions,
   ) {
     return this.#http.request(
       "patch",
       "/api/v3/update/{document_id}/",
-      { path: { document_id }, body },
+      { path: { document_id: documentId }, body },
       options,
     );
   }
 
-  /** Updates up to 50 documents. Check `success` on every result. */
+  /**
+   * Updates up to 50 documents in one request.
+   *
+   * Some updates can fail while others succeed, so check `success` on each result.
+   */
   async bulkUpdate(
     updates: Schemas["BulkUpdateDocumentItem"][],
     options?: RequestOptions,
@@ -95,19 +144,22 @@ export class Reader {
     return results;
   }
 
-  /** Deletes a document with its highlights and notes. */
-  delete(document_id: string, options?: RequestOptions) {
+  /** Deletes a document, including its highlights and notes. */
+  delete(documentId: string, options?: RequestOptions) {
     return this.#http.request(
       "delete",
       "/api/v3/delete/{document_id}/",
-      { path: { document_id } },
+      { path: { document_id: documentId } },
       options,
     );
   }
 
-  /** Lists every document tag. Filter documents by a tag's `key`. */
-  tags(options?: RequestOptions): PagedList<Schemas["ReaderTag"]> {
-    return byPageCursor((pageCursor: string | undefined) =>
+  /**
+   * Lists the tags in Reader. To find the documents with a tag, pass its `key` to
+   * {@link Reader.list}.
+   */
+  listTags(options?: RequestOptions): PagedList<Schemas["ReaderTag"]> {
+    return paginateByCursor((pageCursor: string | undefined) =>
       this.#http.request(
         "get",
         "/api/v3/tags/",
