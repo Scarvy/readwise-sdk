@@ -231,25 +231,6 @@ export async function POST(request: Request) {
 
 You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
-## Moving from readwise-reader-api
-
-This package replaces [readwise-reader-api](https://github.com/Scarvy/readwise-reader-api).
-
-| readwise-reader-api                                      | readwise-sdk                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------ |
-| `new Readwise({ auth })`                                 | `new Readwise({ token })`                                          |
-| `new Reader({ auth })`                                   | `new Readwise({ token }).reader`                                   |
-| `readwise.highlights.list(filters)`                      | `readwise.highlights.list(filters).all()`                          |
-| `readwise.highlights.export(filters)`                    | `readwise.highlights.export(filters).all()`                        |
-| `readwise.books.list(filters)`                           | `readwise.highlights.books.list(filters).all()`                    |
-| `readwise.books.details(id)`                             | `readwise.highlights.books.get(id)`                                |
-| `readwise.review.daily()`                                | `readwise.highlights.dailyReview.get()`                            |
-| `reader.document.create(document)`                       | `readwise.reader.save(document)`                                   |
-| `reader.document.list(location, category, updatedAfter)` | `readwise.reader.list({ location, category, updatedAfter }).all()` |
-| `reader.document.id(id)`                                 | `readwise.reader.get(id)`                                          |
-
-Some fields have new names too. For example, `shouldCleanHtml` is now `should_clean_html`.
-
 ## Contributing
 
 ```bash
