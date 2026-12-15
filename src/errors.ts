@@ -47,7 +47,11 @@ export class ReadwiseAPIError extends ReadwiseError {
       error?: BooksError;
       detail?: string;
     };
-    const reason = error?.message ?? detail;
+    // Validation errors from Highlights and Reader have a message for each field.
+    const reason =
+      error?.message ??
+      detail ??
+      (typeof body === "object" ? JSON.stringify(body) : undefined);
     super(`Readwise returned ${status}${reason ? `: ${reason}` : ""}`);
     this.status = status;
     this.body = body;

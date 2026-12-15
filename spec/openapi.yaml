@@ -321,7 +321,7 @@ paths:
             schema:
               $ref: '#/components/schemas/HighlightTagRequest'
       responses:
-        '200':
+        '201':
           description: The tag.
           content:
             application/json:
@@ -637,7 +637,7 @@ paths:
             schema:
               $ref: '#/components/schemas/HighlightBookTagRequest'
       responses:
-        '200':
+        '201':
           description: The tag.
           content:
             application/json:
@@ -2555,7 +2555,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: '#/components/schemas/ValidationError'
     Unauthorized:
       description: The token is missing or not valid.
       content:
@@ -2630,13 +2630,24 @@ components:
   schemas:
     ApiError:
       type: object
-      description: Error body of the Highlights v2 and Reader v3 APIs. Only `detail` has been observed;
-        validation errors may use other keys.
+      description: Error body of the Highlights v2 and Reader v3 APIs.
+      required:
+        - detail
       properties:
         detail:
           type: string
           description: Explanation of the error.
-      additionalProperties: true
+    ValidationError:
+      description: Body of a 400 from the Highlights v2 and Reader v3 APIs. It can be an explanation,
+        a list of messages for each field, or an array with one entry per item.
+      anyOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          additionalProperties:
+            type: array
+            items: {}
+        - type: array
+          items: {}
     HighlightTag:
       type: object
       description: A tag on a highlight or a highlight book.

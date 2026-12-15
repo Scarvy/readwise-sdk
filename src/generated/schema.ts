@@ -787,13 +787,15 @@ export interface webhooks {
 }
 export interface components {
     schemas: {
-        /** @description Error body of the Highlights v2 and Reader v3 APIs. Only `detail` has been observed; validation errors may use other keys. */
+        /** @description Error body of the Highlights v2 and Reader v3 APIs. */
         ApiError: {
             /** @description Explanation of the error. */
-            detail?: string;
-        } & {
-            [key: string]: unknown;
+            detail: string;
         };
+        /** @description Body of a 400 from the Highlights v2 and Reader v3 APIs. It can be an explanation, a list of messages for each field, or an array with one entry per item. */
+        ValidationError: components["schemas"]["ApiError"] | {
+            [key: string]: unknown[];
+        } | unknown[];
         /** @description A tag on a highlight or a highlight book. */
         HighlightTag: {
             id: number;
@@ -1845,7 +1847,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/json": components["schemas"]["ApiError"];
+                "application/json": components["schemas"]["ValidationError"];
             };
         };
         /** @description The token is missing or not valid. */
@@ -2164,7 +2166,7 @@ export interface operations {
         };
         responses: {
             /** @description The tag. */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2404,7 +2406,7 @@ export interface operations {
         };
         responses: {
             /** @description The tag. */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

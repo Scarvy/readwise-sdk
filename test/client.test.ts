@@ -198,6 +198,7 @@ test("errors carry the message, code and details", async (t) => {
   ];
   server.reply(
     { status: 404, body: { detail: "Review not found." } },
+    { status: 400, body: { url: ["This field is required."] } },
     {
       status: 400,
       body: { error: { code: "invalid_value", message: "Bad order", details } },
@@ -206,6 +207,9 @@ test("errors carry the message, code and details", async (t) => {
   await assert.rejects(readwise.highlights.dailyReview.get(), {
     name: "ReadwiseAPIError",
     message: "Readwise returned 404: Review not found.",
+  });
+  await assert.rejects(readwise.reader.save({ url: "" }), {
+    message: 'Readwise returned 400: {"url":["This field is required."]}',
   });
   await assert.rejects(readwise.books.list().all(), {
     message: "Readwise returned 400: Bad order",
