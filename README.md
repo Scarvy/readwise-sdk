@@ -86,32 +86,6 @@ const currentBooks = await readwise.books
   .all();
 ```
 
-## Methods
-
-Your editor shows a description of each method and its options.
-
-| Property                           | Methods                                                                          |
-| ---------------------------------- | -------------------------------------------------------------------------------- |
-| `readwise`                         | `checkAuth`                                                                      |
-| `readwise.highlights`              | `create`, `list`, `export`, `get`, `update`, `delete`                            |
-| `readwise.highlights.tags`         | `list`, `create`, `get`, `update`, `delete`                                      |
-| `readwise.highlights.library`      | `list`, `get`, `update`                                                          |
-| `readwise.highlights.library.tags` | `list`, `create`, `get`, `update`, `delete`                                      |
-| `readwise.highlights.dailyReview`  | `get`, `complete`                                                                |
-| `readwise.reader`                  | `save`, `highlight`, `list`, `get`, `update`, `bulkUpdate`, `delete`, `listTags` |
-| `readwise.books`                   | `list`, `create`, `update`, `delete`                                             |
-| `readwise.books.lists`             | `list`, `create`, `update`, `delete`, `addBooks`, `removeBooks`                  |
-| `readwise.books.uploads`           | `upload`, `create`, `complete`, `list`                                           |
-| `readwise.books.sessions`          | `list`, `create`, `update`, `delete`                                             |
-| `readwise.books.stats`             | `byDay`, `summary`                                                               |
-| `readwise.books.publicTokens`      | `create`, `list`, `revoke`                                                       |
-
-`readwise.highlights.library` matches the Library tab in Readwise. It contains the books, articles, tweets and podcasts that your highlights come from. The API calls each of these a book, whatever its type.
-
-`readwise.books` is for the separate Books product. Its API is experimental, so Readwise can change it without notice.
-
-Field names match the Readwise API, so they use underscores, as in `source_url`.
-
 ## Working with lists
 
 Most `list` methods, along with `export` and `listTags`, load one page at a time. You can loop over the items:
