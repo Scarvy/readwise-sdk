@@ -79,14 +79,14 @@ public struct ReaderAPI: Sendable {
   ) async throws -> ReaderDocument? {
     // Without an ID the endpoint would list the whole library.
     guard !id.isEmpty else { return nil }
-    return try await http.results(
+    let documents: [ReaderDocument] = try await http.results(
       .get, "/api/v3/list/",
       query: [
         "id": id,
         "withHtmlContent": includeHTML?.description,
         "withRawSourceUrl": includeRawSourceURL?.description,
-      ]
-    ).first
+      ])
+    return documents.first
   }
 
   /// Updates a document. Fields that you leave out stay the same.
