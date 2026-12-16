@@ -99,9 +99,92 @@ private let calls: [String: Call] = [
   },
   "readerDeleteDocument": { r in try await r.reader.delete("a") },
   "readerListTags": { r in _ = try await r.reader.listTags().firstPage() },
+  "booksListBooks": { r in
+    _ = try await r.books.list(
+      status: .finished, ids: [1, 2], productIDs: ["a"], isbns: ["b"], asins: ["c"],
+      isPrivate: false, listID: "d", updatedAfter: date, order: .createdDescending, pageSize: 10
+    ).firstPage()
+  },
+  "booksCreateBooks": { r in
+    _ = try await r.books.create([
+      NewBook(
+        product: ProductIdentity(isbn: "9780141439549"), status: .wantToRead,
+        startedReadingAt: date, finishedReadingAt: date, rating: 4.5, review: "a",
+        manualTotalPages: 1, manualTotalSeconds: 2)
+    ])
+  },
+  "booksUpdateBooks": { r in
+    _ = try await r.books.update([
+      BookUpdate(id: 1, startedReadingAt: .set(date), rating: .set(4.5), review: .clear)
+    ])
+  },
+  "booksDeleteBooks": { r in _ = try await r.books.delete([1, 2]) },
+  "booksListLists": { r in _ = try await r.books.lists.list() },
+  "booksCreateList": { r in try await r.books.lists.create(name: "a", description: "b") },
+  "booksUpdateList": { r in try await r.books.lists.update("a", name: "b") },
+  "booksDeleteList": { r in try await r.books.lists.delete("a") },
+  "booksAddBooksToList": { r in _ = try await r.books.lists.addBooks([1], to: "a") },
+  "booksRemoveBooksFromList": { r in
+    _ = try await r.books.lists.removeBooks([1, 2], from: "a")
+  },
+  "booksCreateUploads": { r in
+    _ = try await r.books.uploads.create([NewUpload(fileName: "a.epub", size: 1)])
+  },
+  "booksListUploads": { r in
+    _ = try await r.books.uploads.list(
+      status: .ready, ids: [1], updatedAfter: date, order: .updated, pageSize: 10
+    ).firstPage()
+  },
+  "booksCompleteUploads": { r in
+    _ = try await r.books.uploads.complete([UploadCompletion(id: 1, status: .finished)])
+  },
+  "booksListSessions": { r in
+    _ = try await r.books.sessions.list(
+      ids: [1], bookIDs: [2], startedAfter: date, startedBefore: date, updatedAfter: date,
+      includeDeleted: true, order: .startedAtDescending, pageSize: 10
+    ).firstPage()
+  },
+  "booksCreateSessions": { r in
+    _ = try await r.books.sessions.create([
+      NewReadingSession(
+        bookID: 1, startedAt: date, endedAt: date, format: .paper, pageAtStart: 1, pageAtEnd: 2,
+        device: DeviceInfo(model: "a", type: .eReader, vendor: "b"), publishToFeed: false)
+    ])
+  },
+  "booksUpdateSessions": { r in
+    _ = try await r.books.sessions.update([
+      ReadingSessionUpdate(id: 1, caption: .clear), ReadingSessionUpdate(id: 2, caption: .set("a")),
+    ])
+  },
+  "booksDeleteSessions": { r in _ = try await r.books.sessions.delete([1]) },
+  "booksGetSessionsByDay": { r in
+    _ = try await r.books.stats.byDay(from: "2026-01-01", to: "2026-01-31")
+  },
+  "booksGetStatsSummary": { r in _ = try await r.books.stats.summary(year: 2026) },
+  "booksCreatePublicToken": { r in _ = try await r.books.publicTokens.create(name: "a") },
+  "booksListPublicTokens": { r in
+    _ = try await r.books.publicTokens.list(ids: [1], order: .created, pageSize: 10).firstPage()
+  },
+  "booksRevokePublicToken": { r in try await r.books.publicTokens.revoke(1) },
+  "booksListPublicBooks": { r in
+    _ = try await publicFeed(r).books(
+      status: .finished, year: 2026, order: .finishedReadingAtDescending, pageSize: 10
+    ).firstPage()
+  },
+  "booksGetPublicStats": { r in _ = try await publicFeed(r).stats(year: 2026) },
 ]
 
+private func publicFeed(_ client: ReadwiseClient) -> ReadwisePublicFeed {
+  var feed = ReadwisePublicFeed(publicToken: "public", profileID: 5)
+  feed.http = client.http
+  return feed
+}
+
 @Suite struct OperationTests {
+  @Test func coversEveryOperation() throws {
+    #expect(Set(calls.keys) == Set(try Spec().operations.map(\.id)))
+  }
+
   /// Sends each request, checks it against the spec, and decodes a response made from the spec.
   @Test(arguments: calls.keys.sorted(), [false, true])
   func matchesSpec(id: String, minimal: Bool) async throws {

@@ -29,6 +29,8 @@ public struct ReadwiseClient: Sendable {
   public var highlights: HighlightsAPI { HighlightsAPI(http: http) }
   /// Your documents in Reader.
   public var reader: ReaderAPI { ReaderAPI(http: http) }
+  /// Your books and reading sessions in Books (experimental).
+  public var books: BooksAPI { BooksAPI(http: http) }
 
   /// Checks whether your token is valid.
   public func checkAuth() async throws -> Bool {
@@ -38,5 +40,47 @@ public struct ReadwiseClient: Sendable {
     } catch ReadwiseError.api(let error) where error.status == 401 {
       return false
     }
+  }
+}
+
+/// A client for the books and reading totals that someone has published.
+///
+/// It needs a public token instead of an access token, so you can ship it in an app. Create a
+/// token with ``PublicTokensAPI/create(name:)``.
+public struct ReadwisePublicFeed: Sendable {
+  var http: HTTPClient
+  let profileID: Int
+
+  /// - Parameters:
+  ///   - publicToken: A public token.
+  ///   - profileID: The `profileID` that Readwise returned with the token.
+  public init(
+    publicToken: String, profileID: Int, configuration: Configuration = Configuration()
+  ) {
+    http = HTTPClient(header: ("Books-Public-Token", publicToken), configuration: configuration)
+    self.profileID = profileID
+  }
+
+  /// Lists the published books, with optional filters.
+  public func books(
+    status: BookStatus? = nil,
+    year: Int? = nil,
+    order: PublicBookOrder? = nil,
+    pageSize: Int? = nil
+  ) -> PagedList<PublicBook> {
+    http.list(
+      "/books/api/v1/public/\(profileID)/books", cursor: "cursor",
+      query: [
+        "status": status?.rawValue, "year": year?.description, "order": order?.rawValue,
+        "limit": pageSize?.description,
+      ])
+  }
+
+  /// Gets the published reading totals for a year.
+  ///
+  /// - Parameter year: Leave this out to get the totals for all time.
+  public func stats(year: Int? = nil) async throws -> PublicStats {
+    try await http.request(
+      .get, "/books/api/v1/public/\(profileID)/stats", query: ["year": year?.description])
   }
 }
