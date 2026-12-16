@@ -77,6 +77,28 @@ private let calls: [String: Call] = [
   },
   "highlightsGetDailyReview": { r in _ = try await r.highlights.dailyReview.get() },
   "highlightsCompleteDailyReview": { r in try await r.highlights.dailyReview.complete() },
+  "readerSaveDocument": { r in
+    try await r.reader.save(
+      NewDocument(
+        url: "a", html: "b", shouldCleanHTML: true, title: "c", author: "d", summary: "e",
+        language: "en", publishedDate: "2026-01-31", imageURL: "f", location: .later,
+        category: .article, savedUsing: "g", tags: ["h"], notes: "i"))
+  },
+  "readerListDocuments": { r in
+    _ = try await r.reader.list(
+      location: .later, category: .pdf, tags: ["a", "b"], updatedAfter: date, includeHTML: true,
+      includeRawSourceURL: false, pageSize: 10
+    ).firstPage()
+  },
+  "readerUpdateDocument": { r in
+    try await r.reader.update(
+      "a", DocumentUpdate(title: "b", seen: true, readingProgress: 0.5, tags: []))
+  },
+  "readerBulkUpdateDocuments": { r in
+    _ = try await r.reader.bulkUpdate([BulkDocumentUpdate(id: "a", location: .archive)])
+  },
+  "readerDeleteDocument": { r in try await r.reader.delete("a") },
+  "readerListTags": { r in _ = try await r.reader.listTags().firstPage() },
 ]
 
 @Suite struct OperationTests {

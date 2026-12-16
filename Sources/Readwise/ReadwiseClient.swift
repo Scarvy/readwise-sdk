@@ -27,6 +27,8 @@ public struct ReadwiseClient: Sendable {
 
   /// Your highlights, library and daily review.
   public var highlights: HighlightsAPI { HighlightsAPI(http: http) }
+  /// Your documents in Reader.
+  public var reader: ReaderAPI { ReaderAPI(http: http) }
 
   /// Checks whether your token is valid.
   public func checkAuth() async throws -> Bool {
