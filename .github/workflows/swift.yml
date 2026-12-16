@@ -2,9 +2,9 @@ name: Swift
 on:
   push:
     branches: [main]
-    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, .github/workflows/swift.yml]
+    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, mise.toml, .github/workflows/swift.yml]
   pull_request:
-    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, .github/workflows/swift.yml]
+    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, mise.toml, .github/workflows/swift.yml]
 permissions:
   contents: read
 jobs:
@@ -12,14 +12,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: swiftlint uv
       - name: Check that the generated files are up to date
         run: |
           uv run packages/swift/Scripts/generate.py
           git diff --exit-code
       - run: swift format lint --strict --recursive packages/swift Package.swift
-      - name: Install and run SwiftLint
-        run: |
-          brew install swiftlint
-          swiftlint lint --strict
+      - run: swiftlint lint --strict
       - run: swift test

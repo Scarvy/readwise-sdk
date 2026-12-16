@@ -209,6 +209,7 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 In `packages/typescript`, run:
 
 ```bash
+mise install
 npm install
 npm run check
 ```

@@ -17,6 +17,14 @@ Each SDK generates its types from that file. Its tests fail if an endpoint is mi
 
 ## Contributing
 
+Install the tools with [mise](https://mise.jdx.dev), which reads their versions from [`mise.toml`](mise.toml):
+
+```bash
+mise install
+```
+
+For the Swift SDK, you also need Xcode 16 or later.
+
 Each SDK has its own README with instructions. To change the API description, open a pull request in [readwise-openapi](https://github.com/Scarvy/readwise-openapi).
 
 ## Releases

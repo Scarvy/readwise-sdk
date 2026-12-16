@@ -2,9 +2,9 @@ name: TypeScript
 on:
   push:
     branches: [main]
-    paths: [packages/typescript/**, spec/**, .github/workflows/typescript.yml]
+    paths: [packages/typescript/**, spec/**, mise.toml, .github/workflows/typescript.yml]
   pull_request:
-    paths: [packages/typescript/**, spec/**, .github/workflows/typescript.yml]
+    paths: [packages/typescript/**, spec/**, mise.toml, .github/workflows/typescript.yml]
 permissions:
   contents: read
 defaults:
@@ -15,11 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: jdx/mise-action@v5
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: packages/typescript/package-lock.json
+          install_args: node
       - run: npm ci
       - run: npm run generate && git diff --exit-code src/generated
       - run: npm run check

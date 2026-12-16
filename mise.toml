@@ -1,0 +1,6 @@
+# The tools for working on this repository. CI uses the same versions.
+# Swift comes from Xcode, so it is not here.
+[tools]
+node = "24"
+swiftlint = "0.65.1"
+uv = "0.13.15"
