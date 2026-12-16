@@ -206,17 +206,9 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
 ## Contributing
 
-In `packages/typescript`, run:
+Follow the [setup steps](https://github.com/Scarvy/readwise-sdk#contributing) for the repository. Before you open a pull request, run `make format-typescript` and `make check-typescript`.
 
-```bash
-mise install
-npm install
-npm run check
-```
-
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. It is in the `spec` folder as a Git submodule.
-
-When the description changes, run `git submodule update --remote` and then `npm run generate`. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
 
 ## License
 

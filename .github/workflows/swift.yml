@@ -9,6 +9,7 @@ on:
         .swiftlint.yml,
         spec,
         mise.toml,
+        Makefile,
         .github/workflows/swift.yml,
       ]
   pull_request:
@@ -19,6 +20,7 @@ on:
         .swiftlint.yml,
         spec,
         mise.toml,
+        Makefile,
         .github/workflows/swift.yml,
       ]
 permissions:
@@ -34,9 +36,5 @@ jobs:
         with:
           install_args: swiftlint uv
       - name: Check that the generated files are up to date
-        run: |
-          uv run packages/swift/Scripts/generate.py
-          git diff --exit-code
-      - run: swift format lint --strict --recursive packages/swift Package.swift
-      - run: swiftlint lint --strict
-      - run: swift test
+        run: make generate-swift && git diff --exit-code
+      - run: make check-swift

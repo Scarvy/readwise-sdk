@@ -25,23 +25,21 @@ Clone the repository with its submodule:
 git clone --recurse-submodules https://github.com/Scarvy/readwise-sdk.git
 ```
 
-If you already have a clone, run `git submodule update --init`.
+You need [mise](https://mise.jdx.dev), which installs the tools in [`mise.toml`](mise.toml). To work on the Swift SDK, you also need a Mac with Xcode 16 or later.
 
-Install the tools with [mise](https://mise.jdx.dev), which reads their versions from [`mise.toml`](mise.toml):
+Run these commands at the top of the repository:
 
-```bash
-mise install
-```
+| Command            | What it does                                               |
+| ------------------ | ---------------------------------------------------------- |
+| `make setup`       | Installs the tools and packages                            |
+| `make format`      | Formats the code                                           |
+| `make check`       | Runs the linters, tests and builds                         |
+| `make generate`    | Generates the types from the spec                          |
+| `make update-spec` | Gets the latest readwise-openapi, then generates the types |
 
-For the Swift SDK, you also need Xcode 16 or later.
+To run a command for one language, add its name, such as `make check-swift`. Run `make` to see every command.
 
-Each SDK has its own README with instructions. To change the API description, open a pull request in [readwise-openapi](https://github.com/Scarvy/readwise-openapi). After it is merged, update the submodule and generate the types again:
-
-```bash
-git submodule update --remote spec
-(cd packages/typescript && npm run generate)
-uv run packages/swift/Scripts/generate.py
-```
+To change the API description, open a pull request in [readwise-openapi](https://github.com/Scarvy/readwise-openapi). After it is merged, run `make update-spec` here.
 
 ## Releases
 

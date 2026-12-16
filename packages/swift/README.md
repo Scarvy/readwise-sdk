@@ -148,17 +148,9 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
 ## Contributing
 
-Install the tools with `mise install`. Before you open a pull request, run these at the top of the repository:
+Follow the [setup steps](https://github.com/Scarvy/readwise-sdk#contributing) for the repository. Before you open a pull request, run `make format-swift` and `make check-swift`.
 
-```bash
-swift format --in-place --recursive packages/swift Package.swift
-swiftlint
-swift test
-```
-
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. It is in the `spec` folder as a Git submodule.
-
-When the description changes, run `git submodule update --remote` and then `uv run packages/swift/Scripts/generate.py`. The tests fail if the package is missing an endpoint or sends a request that does not match the description.
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
 
 ## License
 

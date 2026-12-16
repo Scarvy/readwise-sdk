@@ -29,10 +29,10 @@
   "scripts": {
     "generate": "openapi-typescript ../../spec/openapi.yaml -o src/generated/schema.ts --default-non-nullable=false",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "lint": "prettier --check . && tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "format": "prettier --write .",
-    "check": "prettier --check . && npm run typecheck && npm test && npm run build",
+    "check": "npm run lint && npm test && npm run build",
     "prepack": "npm run build"
   },
   "devDependencies": {

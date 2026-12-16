@@ -7,6 +7,7 @@ on:
         packages/typescript/**,
         spec,
         mise.toml,
+        Makefile,
         .github/workflows/typescript.yml,
       ]
   pull_request:
@@ -15,13 +16,11 @@ on:
         packages/typescript/**,
         spec,
         mise.toml,
+        Makefile,
         .github/workflows/typescript.yml,
       ]
 permissions:
   contents: read
-defaults:
-  run:
-    working-directory: packages/typescript
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -32,6 +31,7 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           install_args: node
-      - run: npm ci
-      - run: npm run generate && git diff --exit-code src/generated
-      - run: npm run check
+      - run: make setup-typescript
+      - name: Check that the generated files are up to date
+        run: make generate-typescript && git diff --exit-code
+      - run: make check-typescript
