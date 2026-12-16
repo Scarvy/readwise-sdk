@@ -148,7 +148,11 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
 ## Contributing
 
+Install [SwiftLint](https://github.com/realm/SwiftLint) with `brew install swiftlint`. Before you open a pull request, run:
+
 ```bash
+swift format --in-place --recursive Sources Tests Package.swift
+swiftlint
 swift test
 ```
 

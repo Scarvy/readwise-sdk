@@ -19,4 +19,8 @@ jobs:
           uv run Scripts/generate.py
           git diff --exit-code
       - run: swift format lint --strict --recursive Sources Tests Package.swift
+      - name: Install and run SwiftLint
+        run: |
+          brew install swiftlint
+          swiftlint lint --strict
       - run: swift test

@@ -12,8 +12,11 @@ struct HTTPClient: Sendable {
   let header: (name: String, value: String)
   let configuration: Configuration
   /// Tests replace these to avoid the network and the waiting.
-  var transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) = {
-    try await session.data(for: $0)
+  var transport: @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse) = {
+    let (data, response) = try await session.data(for: $0)
+    // The response to an HTTP request always has this type.
+    // swiftlint:disable:next force_cast
+    return (data, response as! HTTPURLResponse)
   }
   var sleep: @Sendable (TimeInterval) async throws -> Void = {
     try await Task.sleep(for: .seconds($0))
@@ -79,9 +82,7 @@ struct HTTPClient: Sendable {
       let data: Data
       let response: HTTPURLResponse
       do {
-        let result = try await transport(request)
-        data = result.0
-        response = result.1 as! HTTPURLResponse
+        (data, response) = try await transport(request)
       } catch {
         try Task.checkCancellation()
         guard isRead, canRetry else { throw ReadwiseError.connection(error) }

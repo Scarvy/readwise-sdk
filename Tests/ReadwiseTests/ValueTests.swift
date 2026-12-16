@@ -17,7 +17,7 @@ import Testing
     let update = BookUpdate(id: 1, rating: .set(4.5), review: .clear)
     let encoder = JSONEncoder.readwise
     encoder.outputFormatting = .sortedKeys
-    let json = String(decoding: try encoder.encode(update), as: UTF8.self)
+    let json = String(bytes: try encoder.encode(update), encoding: .utf8)
     #expect(json == #"{"id":1,"rating":4.5,"review":null}"#)
   }
 

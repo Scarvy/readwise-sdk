@@ -24,15 +24,6 @@ public enum WebhookEvent: Hashable, Sendable {
   ///   - secret: The secret from your webhook settings.
   /// - Throws: ``ReadwiseError/webhookSecretMismatch`` if the secret is wrong.
   public init(payload: Data, secret: String) throws {
-    struct Envelope: Decodable {
-      let eventType: WebhookEventType
-      let secret: String
-
-      enum CodingKeys: String, CodingKey {
-        case eventType = "event_type"
-        case secret
-      }
-    }
     let decoder = JSONDecoder.readwise
     do {
       let envelope = try decoder.decode(Envelope.self, from: payload)
@@ -50,9 +41,20 @@ public enum WebhookEvent: Hashable, Sendable {
   }
 }
 
+/// The fields that every event has.
+private struct Envelope: Decodable {
+  let eventType: WebhookEventType
+  let secret: String
+
+  enum CodingKeys: String, CodingKey {
+    case eventType = "event_type"
+    case secret
+  }
+}
+
 /// Compares every byte, so the time taken does not reveal where they differ.
-private func isEqualInConstantTime(_ a: String, _ b: String) -> Bool {
-  let (a, b) = (Array(a.utf8), Array(b.utf8))
-  guard a.count == b.count else { return false }
-  return zip(a, b).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
+private func isEqualInConstantTime(_ first: String, _ second: String) -> Bool {
+  let (first, second) = (Array(first.utf8), Array(second.utf8))
+  guard first.count == second.count else { return false }
+  return zip(first, second).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
 }

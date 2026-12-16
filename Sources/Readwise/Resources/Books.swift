@@ -164,15 +164,16 @@ public struct UploadsAPI: Sendable {
     for (name, value) in started?.uploadHeaders ?? [:] {
       request.setValue(value, forHTTPHeaderField: name)
     }
-    let response: URLResponse
+    let response: HTTPURLResponse
     do {
       response = try await http.transport(request).1
     } catch {
       try Task.checkCancellation()
       throw ReadwiseError.connection(error)
     }
-    let code = (response as! HTTPURLResponse).statusCode
-    guard 200..<300 ~= code else { throw ReadwiseError.uploadFailed("status \(code)") }
+    guard 200..<300 ~= response.statusCode else {
+      throw ReadwiseError.uploadFailed("status \(response.statusCode)")
+    }
 
     let completed = try await complete([UploadCompletion(id: upload.id, status: status)]).first
     guard let upload = completed?.upload else {

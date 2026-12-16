@@ -1,0 +1,14 @@
+included:
+  - Sources
+  - Tests
+  - Package.swift
+excluded:
+  - Sources/Readwise/Generated
+
+disabled_rules:
+  - trailing_comma # swift format decides this.
+
+identifier_name:
+  excluded: [id, to]
+opening_brace:
+  ignore_multiline_statement_conditions: true # swift format moves these braces.

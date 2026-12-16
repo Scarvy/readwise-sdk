@@ -62,7 +62,7 @@ public struct APIError: Sendable {
     let isJSON = (try? JSONSerialization.jsonObject(with: body)) != nil
     self.status = status
     self.message =
-      books?.message ?? detail ?? (isJSON ? String(decoding: body, as: UTF8.self) : nil)
+      books?.message ?? detail ?? (isJSON ? String(bytes: body, encoding: .utf8) : nil)
     self.code = books?.code
     self.details = books?.details ?? []
     self.body = body
