@@ -1,4 +1,4 @@
-# readwise-swift
+# Readwise for Swift
 
 A Swift package for [Readwise](https://readwise.io). It supports all three Readwise products: Highlights, Reader and Books.
 
@@ -15,13 +15,13 @@ This is an unofficial project. Readwise does not make or support it.
 Add the package to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/Scarvy/readwise-swift", from: "0.1.0")
+.package(url: "https://github.com/Scarvy/readwise-sdk", from: "0.2.0")
 ```
 
 Then add `Readwise` to your target:
 
 ```swift
-.product(name: "Readwise", package: "readwise-swift")
+.product(name: "Readwise", package: "readwise-sdk")
 ```
 
 In Xcode, choose **File > Add Package Dependencies** and enter the same URL.
@@ -148,18 +148,18 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
 ## Contributing
 
-Install [SwiftLint](https://github.com/realm/SwiftLint) with `brew install swiftlint`. Before you open a pull request, run:
+Install [SwiftLint](https://github.com/realm/SwiftLint) with `brew install swiftlint`. Before you open a pull request, run these at the top of the repository:
 
 ```bash
-swift format --in-place --recursive Sources Tests Package.swift
+swift format --in-place --recursive packages/swift Package.swift
 swiftlint
 swift test
 ```
 
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in `spec/openapi.yaml`.
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in [`spec/openapi.yaml`](../../spec/openapi.yaml).
 
-When the description changes, replace the copy and run `uv run Scripts/generate.py`. The tests fail if the package is missing an endpoint or sends a request that does not match the description.
+When the description changes, replace the copy and run `uv run packages/swift/Scripts/generate.py`. The tests fail if the package is missing an endpoint or sends a request that does not match the description.
 
 ## License
 
-[ISC](LICENSE)
+[ISC](../../LICENSE)

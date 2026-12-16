@@ -1,9 +1,8 @@
 included:
-  - Sources
-  - Tests
+  - packages/swift
   - Package.swift
 excluded:
-  - Sources/Readwise/Generated
+  - packages/swift/Sources/Readwise/Generated
 
 disabled_rules:
   - trailing_comma # swift format decides this.

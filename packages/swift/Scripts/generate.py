@@ -6,7 +6,7 @@
 
 Run it after you change spec/openapi.yaml:
 
-    uv run Scripts/generate.py
+    uv run packages/swift/Scripts/generate.py
 """
 
 import json
@@ -170,7 +170,7 @@ ENUM_CASES = {"none": "unspecified"}
 SCALARS = {"string": "String", "integer": "Int", "number": "Double", "boolean": "Bool"}
 ACRONYMS = {"id": "ID", "ids": "IDs", "url": "URL", "html": "HTML", "xp": "XP"}
 
-spec = yaml.safe_load((ROOT / "spec/openapi.yaml").read_text())
+spec = yaml.safe_load((ROOT.parent.parent / "spec/openapi.yaml").read_text())
 schemas = spec["components"]["schemas"]
 enum_values: dict[str, list[str]] = {}
 

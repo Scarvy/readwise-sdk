@@ -1,5 +1,8 @@
 node_modules/
 dist/
+*.tgz
+.build/
+.swiftpm/
+DerivedData/
 .env
 .DS_Store
-*.tgz
