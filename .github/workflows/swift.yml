@@ -2,9 +2,25 @@ name: Swift
 on:
   push:
     branches: [main]
-    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, mise.toml, .github/workflows/swift.yml]
+    paths:
+      [
+        packages/swift/**,
+        Package.swift,
+        .swiftlint.yml,
+        spec,
+        mise.toml,
+        .github/workflows/swift.yml,
+      ]
   pull_request:
-    paths: [packages/swift/**, Package.swift, .swiftlint.yml, spec/**, mise.toml, .github/workflows/swift.yml]
+    paths:
+      [
+        packages/swift/**,
+        Package.swift,
+        .swiftlint.yml,
+        spec,
+        mise.toml,
+        .github/workflows/swift.yml,
+      ]
 permissions:
   contents: read
 jobs:
@@ -12,6 +28,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - uses: jdx/mise-action@v5
         with:
           install_args: swiftlint uv

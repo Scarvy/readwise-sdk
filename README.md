@@ -11,11 +11,21 @@ Readwise does not make or support this project.
 
 ## How it works
 
-All the SDKs use the same description of the Readwise APIs, in [`spec/openapi.yaml`](spec/openapi.yaml). It is a copy of a release of [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which you can use to build a client in another language.
+All the SDKs use the same description of the Readwise APIs, [readwise-openapi](https://github.com/Scarvy/readwise-openapi). You can also use it to build a client in another language.
+
+It is in the `spec` folder as a Git submodule, so there is no second copy to keep up to date.
 
 Each SDK generates its types from that file. Its tests fail if an endpoint is missing or a request does not match the description.
 
 ## Contributing
+
+Clone the repository with its submodule:
+
+```bash
+git clone --recurse-submodules https://github.com/Scarvy/readwise-sdk.git
+```
+
+If you already have a clone, run `git submodule update --init`.
 
 Install the tools with [mise](https://mise.jdx.dev), which reads their versions from [`mise.toml`](mise.toml):
 
@@ -25,7 +35,13 @@ mise install
 
 For the Swift SDK, you also need Xcode 16 or later.
 
-Each SDK has its own README with instructions. To change the API description, open a pull request in [readwise-openapi](https://github.com/Scarvy/readwise-openapi).
+Each SDK has its own README with instructions. To change the API description, open a pull request in [readwise-openapi](https://github.com/Scarvy/readwise-openapi). After it is merged, update the submodule and generate the types again:
+
+```bash
+git submodule update --remote spec
+(cd packages/typescript && npm run generate)
+uv run packages/swift/Scripts/generate.py
+```
 
 ## Releases
 

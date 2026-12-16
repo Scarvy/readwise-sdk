@@ -156,9 +156,9 @@ swiftlint
 swift test
 ```
 
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in [`spec/openapi.yaml`](../../spec/openapi.yaml).
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. It is in the `spec` folder as a Git submodule.
 
-When the description changes, replace the copy and run `uv run packages/swift/Scripts/generate.py`. The tests fail if the package is missing an endpoint or sends a request that does not match the description.
+When the description changes, run `git submodule update --remote` and then `uv run packages/swift/Scripts/generate.py`. The tests fail if the package is missing an endpoint or sends a request that does not match the description.
 
 ## License
 

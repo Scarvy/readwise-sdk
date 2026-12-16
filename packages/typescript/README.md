@@ -214,9 +214,9 @@ npm install
 npm run check
 ```
 
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in [`spec/openapi.yaml`](https://github.com/Scarvy/readwise-sdk/blob/main/spec/openapi.yaml).
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. It is in the `spec` folder as a Git submodule.
 
-When the description changes, replace the copy and run `npm run generate`. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
+When the description changes, run `git submodule update --remote` and then `npm run generate`. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
 
 ## License
 
