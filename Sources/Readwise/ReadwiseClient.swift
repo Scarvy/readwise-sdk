@@ -6,7 +6,7 @@ import Foundation
 /// import Readwise
 ///
 /// let readwise = ReadwiseClient(token: "YOUR_TOKEN")
-/// let isValid = try await readwise.checkAuth()
+/// let review = try await readwise.highlights.dailyReview.get()
 /// ```
 public struct ReadwiseClient: Sendable {
   var http: HTTPClient
@@ -24,6 +24,9 @@ public struct ReadwiseClient: Sendable {
     http = HTTPClient(
       header: ("Authorization", "Bearer \(oauthToken)"), configuration: configuration)
   }
+
+  /// Your highlights, library and daily review.
+  public var highlights: HighlightsAPI { HighlightsAPI(http: http) }
 
   /// Checks whether your token is valid.
   public func checkAuth() async throws -> Bool {
