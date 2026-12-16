@@ -6,7 +6,7 @@ import addFormats from "ajv-formats";
 import { parse } from "yaml";
 
 const spec = parse(
-  readFileSync(new URL("../spec/openapi.yaml", import.meta.url), "utf8"),
+  readFileSync(new URL("../../../spec/openapi.yaml", import.meta.url), "utf8"),
 );
 const ajv = new Ajv2020({ strict: false, coerceTypes: true });
 addFormats.default(ajv);

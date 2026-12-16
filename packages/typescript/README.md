@@ -206,12 +206,14 @@ You can find the secret in your [webhook settings](https://readwise.io/webhook).
 
 ## Contributing
 
+In `packages/typescript`, run:
+
 ```bash
 npm install
 npm run check
 ```
 
-The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in `spec/openapi.yaml`.
+The types come from [readwise-openapi](https://github.com/Scarvy/readwise-openapi), which describes the Readwise APIs. This repository has a copy in [`spec/openapi.yaml`](https://github.com/Scarvy/readwise-sdk/blob/main/spec/openapi.yaml).
 
 When the description changes, replace the copy and run `npm run generate`. The tests fail if the SDK is missing an endpoint or sends a request that does not match the description.
 
