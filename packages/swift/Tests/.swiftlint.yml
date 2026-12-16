@@ -1,0 +1,5 @@
+# A crash is an acceptable way for a test to fail.
+disabled_rules:
+  - force_cast
+  - force_try
+  - cyclomatic_complexity

@@ -1,0 +1,5437 @@
+openapi: 3.1.0
+info:
+  title: Readwise APIs (unofficial)
+  version: 0.1.0
+  summary: The Highlights, Reader and Books APIs from Readwise in one description.
+  description: |
+    Unofficial. Written from the public documentation:
+
+    - Highlights API v2: https://readwise.io/api_deets
+    - Reader API v3: https://readwise.io/reader_api
+    - Books API v1: https://readwise.io/books_api (experimental, can change without notice)
+    - Webhooks: https://docs.readwise.io/readwise/docs/webhooks
+
+    Extensions: `x-rate-limit` is the documented limit of an operation per token. `x-experimental` marks operations that can change without notice.
+  license:
+    name: ISC
+    identifier: ISC
+servers:
+  - url: https://readwise.io
+security:
+  - accessToken: []
+tags:
+  - name: Authentication
+    description: Highlights API v2
+  - name: Highlights
+    description: Highlights API v2
+  - name: Highlight tags
+    description: Highlights API v2
+  - name: Highlight books
+    description: Highlights API v2. Sources of highlights, not the books in the Books API.
+  - name: Highlight book tags
+    description: Highlights API v2
+  - name: Export
+    description: Highlights API v2
+  - name: Daily review
+    description: Highlights API v2
+  - name: Reader documents
+    description: Reader API v3
+  - name: Reader tags
+    description: Reader API v3
+  - name: Books
+    description: Books API v1 (experimental)
+  - name: Book lists
+    description: Books API v1 (experimental)
+  - name: Book uploads
+    description: Books API v1 (experimental)
+  - name: Reading sessions
+    description: Books API v1 (experimental)
+  - name: Reading stats
+    description: Books API v1 (experimental)
+  - name: Public tokens
+    description: Books API v1 (experimental)
+  - name: Public feed
+    description: Books API v1 (experimental)
+  - name: Webhooks
+    description: Sent by Readwise to endpoints you configure
+paths:
+  /api/v2/auth/:
+    get:
+      operationId: checkAuth
+      tags:
+        - Authentication
+      summary: Check that a token is valid
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      responses:
+        '204':
+          description: The token is valid.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/highlights/:
+    post:
+      operationId: highlightsCreateHighlights
+      tags:
+        - Highlights
+      summary: Create highlights
+      description: Highlights are de-duplicated by title, author, text and source_url.
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHighlightsRequest'
+      responses:
+        '200':
+          description: Books that were created or updated.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreatedHighlightBook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    get:
+      operationId: highlightsListHighlights
+      tags:
+        - Highlights
+      summary: List highlights
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: page_size
+          in: query
+          description: Results per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: page
+          in: query
+          description: Page number.
+          schema:
+            type: integer
+            minimum: 1
+        - name: book_id
+          in: query
+          description: Return only highlights of this book.
+          schema:
+            type: integer
+        - name: updated__lt
+          in: query
+          description: Updated before this time.
+          schema:
+            type: string
+            format: date-time
+        - name: updated__gt
+          in: query
+          description: Updated after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: highlighted_at__lt
+          in: query
+          description: Highlighted before this time.
+          schema:
+            type: string
+            format: date-time
+        - name: highlighted_at__gt
+          in: query
+          description: Highlighted after this time.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: A page of highlights.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/highlights/{highlight_id}/:
+    get:
+      operationId: highlightsGetHighlight
+      tags:
+        - Highlights
+      summary: Get a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The highlight.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Highlight'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    patch:
+      operationId: highlightsUpdateHighlight
+      tags:
+        - Highlights
+      summary: Update a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHighlightRequest'
+      responses:
+        '200':
+          description: The updated highlight.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Highlight'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: highlightsDeleteHighlight
+      tags:
+        - Highlights
+      summary: Delete a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/highlights/{highlight_id}/tags/:
+    get:
+      operationId: highlightsListHighlightTags
+      tags:
+        - Highlight tags
+      summary: List the tags of a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+        - name: page_size
+          in: query
+          description: Results per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: page
+          in: query
+          description: Page number.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: A page of tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTagPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: highlightsCreateHighlightTag
+      tags:
+        - Highlight tags
+      summary: Add a tag to a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HighlightTagRequest'
+      responses:
+        '201':
+          description: The tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/highlights/{highlight_id}/tags/{tag_id}/:
+    get:
+      operationId: highlightsGetHighlightTag
+      tags:
+        - Highlight tags
+      summary: Get a tag of a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    patch:
+      operationId: highlightsUpdateHighlightTag
+      tags:
+        - Highlight tags
+      summary: Rename a tag of a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HighlightTagRequest'
+      responses:
+        '200':
+          description: The updated tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: highlightsDeleteHighlightTag
+      tags:
+        - Highlight tags
+      summary: Remove a tag from a highlight
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: highlight_id
+          in: path
+          required: true
+          description: Highlight id.
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/books/:
+    get:
+      operationId: highlightsListBooks
+      tags:
+        - Highlight books
+      summary: List books
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: page_size
+          in: query
+          description: Results per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: page
+          in: query
+          description: Page number.
+          schema:
+            type: integer
+            minimum: 1
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - books
+              - articles
+              - tweets
+              - supplementals
+              - podcasts
+        - name: source
+          in: query
+          description: Return only books from this source.
+          schema:
+            type: string
+        - name: updated__lt
+          in: query
+          description: Updated before this time.
+          schema:
+            type: string
+            format: date-time
+        - name: updated__gt
+          in: query
+          description: Updated after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: last_highlight_at__lt
+          in: query
+          description: Last highlighted before this time.
+          schema:
+            type: string
+            format: date-time
+        - name: last_highlight_at__gt
+          in: query
+          description: Last highlighted after this time.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: A page of books.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightBookPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/books/{book_id}/:
+    get:
+      operationId: highlightsGetBook
+      tags:
+        - Highlight books
+      summary: Get a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The book.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightBook'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    patch:
+      operationId: highlightsUpdateBook
+      tags:
+        - Highlight books
+      summary: Update a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHighlightBookRequest'
+      responses:
+        '200':
+          description: The updated book.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightBook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/books/{book_id}/tags/:
+    get:
+      operationId: highlightsListBookTags
+      tags:
+        - Highlight book tags
+      summary: List the tags of a book
+      description: Documented as a paginated object, but the API returns a plain array and ignores `page_size`.
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Every tag of the book.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HighlightTag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: highlightsCreateBookTag
+      tags:
+        - Highlight book tags
+      summary: Add a tag to a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HighlightBookTagRequest'
+      responses:
+        '201':
+          description: The tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/books/{book_id}/tags/{tag_id}/:
+    get:
+      operationId: highlightsGetBookTag
+      tags:
+        - Highlight book tags
+      summary: Get a tag of a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    patch:
+      operationId: highlightsUpdateBookTag
+      tags:
+        - Highlight book tags
+      summary: Rename a tag of a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HighlightBookTagRequest'
+      responses:
+        '200':
+          description: The updated tag.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HighlightTag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: highlightsDeleteBookTag
+      tags:
+        - Highlight book tags
+      summary: Remove a tag from a book
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          description: Highlight book id (`user_book_id` in the export).
+          schema:
+            type: integer
+        - name: tag_id
+          in: path
+          required: true
+          description: Tag id.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/export/:
+    get:
+      operationId: highlightsExportHighlights
+      tags:
+        - Export
+      summary: Export books with their highlights
+      description: For a sync, read every page once without `updatedAfter`, then pass the time of your
+        last sync.
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      parameters:
+        - name: updatedAfter
+          in: query
+          description: Return only highlights updated after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: ids
+          in: query
+          description: Return only these books, by `user_book_id`. Books without highlights are left out.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: includeDeleted
+          in: query
+          description: Also return deleted highlights.
+          schema:
+            type: boolean
+        - name: pageCursor
+          in: query
+          description: '`nextPageCursor` of the previous response.'
+          schema:
+            type:
+              - integer
+              - string
+      responses:
+        '200':
+          description: A page of books with highlights.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/review/:
+    get:
+      operationId: highlightsGetDailyReview
+      tags:
+        - Daily review
+      summary: Get the latest daily review
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      responses:
+        '200':
+          description: The daily review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyReview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v2/review/complete/:
+    post:
+      operationId: highlightsCompleteDailyReview
+      tags:
+        - Daily review
+      summary: Mark the daily review complete
+      x-rate-limit:
+        requests: 240
+        windowSeconds: 60
+      responses:
+        '200':
+          description: The completed review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletedDailyReview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/save/:
+    post:
+      operationId: readerSaveDocument
+      tags:
+        - Reader documents
+      summary: Save a document or create a highlight
+      description: Send `url` to save a document, or `parent_id` with `content` to highlight a passage
+        in an existing one.
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/SaveDocumentRequest'
+                - $ref: '#/components/schemas/SaveHighlightRequest'
+      responses:
+        '200':
+          description: The document or highlight already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedDocument'
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/list/:
+    get:
+      operationId: readerListDocuments
+      tags:
+        - Reader documents
+      summary: List documents
+      description: An unknown `location` or `category` returns an empty page, not an error.
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: query
+          description: Return only this document.
+          schema:
+            type: string
+        - name: updatedAfter
+          in: query
+          description: Return only documents updated after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: location
+          in: query
+          schema:
+            type: string
+            enum:
+              - new
+              - later
+              - shortlist
+              - archive
+              - feed
+        - name: category
+          in: query
+          description: '`podcast` is undocumented.'
+          schema:
+            type: string
+            enum:
+              - article
+              - email
+              - rss
+              - highlight
+              - note
+              - pdf
+              - epub
+              - tweet
+              - video
+              - podcast
+        - name: tag
+          in: query
+          description: Tag key. Repeat up to 5 times to require every tag. An empty value returns untagged
+            documents.
+          style: form
+          explode: true
+          allowEmptyValue: true
+          schema:
+            type: array
+            items:
+              type: string
+            maxItems: 5
+        - name: limit
+          in: query
+          description: Documents per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+        - name: pageCursor
+          in: query
+          description: '`nextPageCursor` of the previous response.'
+          schema:
+            type: string
+        - name: withHtmlContent
+          in: query
+          description: Include `html_content`. Can be slower.
+          schema:
+            type: boolean
+        - name: withRawSourceUrl
+          in: query
+          description: Include `raw_source_url`. Can be slower.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: A page of documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderDocumentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/update/{document_id}/:
+    patch:
+      operationId: readerUpdateDocument
+      tags:
+        - Reader documents
+      summary: Update a document
+      description: Notes cannot be updated directly; update `notes` on their highlight.
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          description: Document id.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentRequest'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/bulk_update/:
+    patch:
+      operationId: readerBulkUpdateDocuments
+      tags:
+        - Reader documents
+      summary: Update up to 50 documents
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkUpdateDocumentsRequest'
+      responses:
+        '200':
+          description: Every update succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkUpdateDocumentsResponse'
+        '207':
+          description: Some or all updates failed. Check each result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkUpdateDocumentsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/delete/{document_id}/:
+    delete:
+      operationId: readerDeleteDocument
+      tags:
+        - Reader documents
+      summary: Delete a document
+      description: Also deletes its highlights and their notes. Notes cannot be deleted directly; clear
+        `notes` on their highlight.
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          description: Document id.
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v3/tags/:
+    get:
+      operationId: readerListTags
+      tags:
+        - Reader tags
+      summary: List document tags
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: pageCursor
+          in: query
+          description: '`nextPageCursor` of the previous response.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderTagPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /books/api/v1/books:
+    get:
+      operationId: booksListBooks
+      tags:
+        - Books
+      summary: List books
+      description: Includes the deleted shelf unless you filter by `status`.
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Return only these books.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+        - name: product_ids
+          in: query
+          description: Return only books matched to these catalog products.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+            minItems: 1
+            maxItems: 100
+        - name: isbns
+          in: query
+          description: ISBN-10 or ISBN-13. Hyphens allowed.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+            minItems: 1
+            maxItems: 100
+        - name: asins
+          in: query
+          description: Amazon ASINs.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+            minItems: 1
+            maxItems: 100
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - unsorted
+              - interested
+              - want_to_read
+              - currently_reading
+              - paused
+              - finished
+              - did_not_finish
+              - deleted
+        - name: is_private
+          in: query
+          description: Omit to get private and public books.
+          schema:
+            type: boolean
+        - name: list_id
+          in: query
+          description: Return only books on this list.
+          schema:
+            type: string
+            maxLength: 64
+        - name: updated_after
+          in: query
+          description: Return only books changed after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: order
+          in: query
+          description: Sort order. A leading `-` sorts descending.
+          schema:
+            type: string
+            enum:
+              - created
+              - -created
+              - updated
+              - -finished_reading_at
+            default: -created
+        - name: limit
+          in: query
+          description: Records per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 40
+        - name: cursor
+          in: query
+          description: Cursor from the `next` URL. Opaque.
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookPage'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    post:
+      operationId: booksCreateBooks
+      tags:
+        - Books
+      summary: Add 1 to 10 books
+      description: A book already in the library is updated and returned as `existing`.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBooksRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBooksResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    patch:
+      operationId: booksUpdateBooks
+      tags:
+        - Books
+      summary: Update 1 to 100 books
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBooksRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateBooksResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    delete:
+      operationId: booksDeleteBooks
+      tags:
+        - Books
+      summary: Move 1 to 100 books to the deleted shelf
+      description: Restore a book by setting another shelf with an update.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Books to move.
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteBooksResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/lists:
+    get:
+      operationId: booksListLists
+      tags:
+        - Book lists
+      summary: List book lists
+      description: Not paginated.
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookwiseListsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    post:
+      operationId: booksCreateList
+      tags:
+        - Book lists
+      summary: Create a list
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateListRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookwiseList'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/lists/{id}:
+    patch:
+      operationId: booksUpdateList
+      tags:
+        - Book lists
+      summary: Rename a list or change its description
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: List id.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateListRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookwiseList'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '404':
+          $ref: '#/components/responses/BooksNotFound'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    delete:
+      operationId: booksDeleteList
+      tags:
+        - Book lists
+      summary: Delete a list
+      description: Returns the deleted list. Its books stay in the library.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: List id.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookwiseList'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '404':
+          $ref: '#/components/responses/BooksNotFound'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/lists/{id}/books:
+    post:
+      operationId: booksAddBooksToList
+      tags:
+        - Book lists
+      summary: Add 1 to 100 books to a list
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: List id.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddListBooksRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListMembershipResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '404':
+          $ref: '#/components/responses/BooksNotFound'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    delete:
+      operationId: booksRemoveBooksFromList
+      tags:
+        - Book lists
+      summary: Remove 1 to 100 books from a list
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: List id.
+          schema:
+            type: string
+        - name: ids
+          in: query
+          description: Books to remove.
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListMembershipResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '404':
+          $ref: '#/components/responses/BooksNotFound'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/uploads:
+    post:
+      operationId: booksCreateUploads
+      tags:
+        - Book uploads
+      summary: Start 1 to 10 EPUB uploads
+      description: PUT each file to its `upload_url` with its `upload_headers`, then complete the upload.
+        Also limited to 10 uploads per hour.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 10
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUploadsRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateUploadsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    get:
+      operationId: booksListUploads
+      tags:
+        - Book uploads
+      summary: List uploads
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Return only these uploads.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+        - name: upload_status
+          in: query
+          schema:
+            type: string
+            enum:
+              - pending
+              - processing
+              - ready
+              - failed
+        - name: updated_after
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: order
+          in: query
+          description: Sort order. A leading `-` sorts descending.
+          schema:
+            type: string
+            enum:
+              - created
+              - -created
+              - updated
+            default: -created
+        - name: limit
+          in: query
+          description: Records per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 40
+        - name: cursor
+          in: query
+          description: Cursor from the `next` URL. Opaque.
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadPage'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/uploads/complete:
+    post:
+      operationId: booksCompleteUploads
+      tags:
+        - Book uploads
+      summary: Complete 1 to 10 uploads
+      description: Call this after the PUT succeeds.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteUploadsRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompleteUploadsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/sessions:
+    get:
+      operationId: booksListSessions
+      tags:
+        - Reading sessions
+      summary: List reading sessions
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Return only these sessions.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+        - name: book_ids
+          in: query
+          description: Return only sessions of these books.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+        - name: started_after
+          in: query
+          description: Started at or after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: started_before
+          in: query
+          description: Started before this time.
+          schema:
+            type: string
+            format: date-time
+        - name: updated_after
+          in: query
+          description: Changed or deleted after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: include_deleted
+          in: query
+          description: Also return deleted sessions.
+          schema:
+            type: boolean
+            default: false
+        - name: order
+          in: query
+          description: Sort order. A leading `-` sorts descending.
+          schema:
+            type: string
+            enum:
+              - started_at
+              - -started_at
+              - updated
+              - -total_time_seconds
+            default: -started_at
+        - name: limit
+          in: query
+          description: Records per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 40
+        - name: cursor
+          in: query
+          description: Cursor from the `next` URL. Opaque.
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionPage'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    post:
+      operationId: booksCreateSessions
+      tags:
+        - Reading sessions
+      summary: Record 1 to 10 finished sessions
+      description: 'Duplicates are not detected: repeating a request records the sessions again.'
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionsRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSessionsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    patch:
+      operationId: booksUpdateSessions
+      tags:
+        - Reading sessions
+      summary: Change the caption of 1 to 100 sessions
+      description: Only sessions published to the feed can have a caption.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSessionsRequest'
+      responses:
+        '200':
+          description: OK. Batch responses can still contain item errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateSessionsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    delete:
+      operationId: booksDeleteSessions
+      tags:
+        - Reading sessions
+      summary: Delete 1 to 100 sessions
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 50
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Sessions to delete.
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSessionsResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/stats/sessions-by-day:
+    get:
+      operationId: booksGetSessionsByDay
+      tags:
+        - Reading stats
+      summary: Get daily reading totals
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: from
+          in: query
+          description: First day.
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Last day, included. At most 366 days after `from`.
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionsByDayResponse'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/stats/summary:
+    get:
+      operationId: booksGetStatsSummary
+      tags:
+        - Reading stats
+      summary: Get totals for a year or all time
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: period
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - year
+              - all_time
+        - name: year
+          in: query
+          description: Required when `period` is `year`.
+          schema:
+            type: integer
+            minimum: 2000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsSummary'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/public-tokens:
+    post:
+      operationId: booksCreatePublicToken
+      tags:
+        - Public tokens
+      summary: Create a public token
+      description: Publishes the user's books and totals. The token value is returned only once.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 10
+        windowSeconds: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePublicTokenRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedPublicToken'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '413':
+          $ref: '#/components/responses/BooksPayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+    get:
+      operationId: booksListPublicTokens
+      tags:
+        - Public tokens
+      summary: List public tokens
+      security:
+        - accessToken: []
+        - oauth2:
+            - read
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: ids
+          in: query
+          description: Return only these tokens.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+            minItems: 1
+            maxItems: 100
+        - name: order
+          in: query
+          description: Sort order. A leading `-` sorts descending.
+          schema:
+            type: string
+            enum:
+              - created
+              - -created
+            default: -created
+        - name: limit
+          in: query
+          description: Records per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 40
+        - name: cursor
+          in: query
+          description: Cursor from the `next` URL. Opaque.
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicTokenPage'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/public-tokens/{id}:
+    delete:
+      operationId: booksRevokePublicToken
+      tags:
+        - Public tokens
+      summary: Revoke a public token
+      description: Returns the revoked token. Revoking every token unpublishes the data.
+      security:
+        - accessToken: []
+        - oauth2:
+            - write
+      x-rate-limit:
+        requests: 20
+        windowSeconds: 60
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Token id.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicToken'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '404':
+          $ref: '#/components/responses/BooksNotFound'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/public/{profile_id}/books:
+    get:
+      operationId: booksListPublicBooks
+      tags:
+        - Public feed
+      summary: List published books
+      description: Callable from a browser on any origin. Responses are cached for five minutes.
+      security:
+        - publicToken: []
+      x-rate-limit:
+        requests: 120
+        windowSeconds: 60
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          description: 'Account id: the `profile_id` of the public token.'
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - currently_reading
+              - finished
+              - want_to_read
+              - did_not_finish
+              - interested
+              - paused
+        - name: year
+          in: query
+          description: Finished in this year.
+          schema:
+            type: integer
+            minimum: 2000
+        - name: order
+          in: query
+          description: Sort order. A leading `-` sorts descending.
+          schema:
+            type: string
+            enum:
+              - -finished_reading_at
+              - -started_reading_at
+            default: -finished_reading_at
+        - name: limit
+          in: query
+          description: Records per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 40
+        - name: cursor
+          in: query
+          description: Cursor from the `next` URL. Opaque.
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicBookPage'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+  /books/api/v1/public/{profile_id}/stats:
+    get:
+      operationId: booksGetPublicStats
+      tags:
+        - Public feed
+      summary: Get published totals
+      description: Responses are cached for five minutes.
+      security:
+        - publicToken: []
+      x-rate-limit:
+        requests: 120
+        windowSeconds: 60
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          description: 'Account id: the `profile_id` of the public token.'
+          schema:
+            type: integer
+        - name: year
+          in: query
+          description: Omit for all time.
+          schema:
+            type: integer
+            minimum: 2000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicStats'
+        '400':
+          $ref: '#/components/responses/BooksBadRequest'
+        '401':
+          $ref: '#/components/responses/BooksUnauthorized'
+        '403':
+          $ref: '#/components/responses/BooksForbidden'
+        '429':
+          $ref: '#/components/responses/BooksRateLimited'
+        '500':
+          $ref: '#/components/responses/BooksServerError'
+      x-experimental: true
+webhooks:
+  readwise.highlight.created:
+    post:
+      operationId: onHighlightCreated
+      tags:
+        - Webhooks
+      summary: A highlight was created
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HighlightWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.any_document.created:
+    post:
+      operationId: onReaderAnyDocumentCreated
+      tags:
+        - Webhooks
+      summary: Any document was added to Reader
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.feed_document.created:
+    post:
+      operationId: onReaderFeedDocumentCreated
+      tags:
+        - Webhooks
+      summary: A document was added from a feed or newsletter
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.non_feed_document.created:
+    post:
+      operationId: onReaderNonFeedDocumentCreated
+      tags:
+        - Webhooks
+      summary: A document was added manually
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.tags_updated:
+    post:
+      operationId: onReaderDocumentTagsUpdated
+      tags:
+        - Webhooks
+      summary: The tags of a document changed
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.finished:
+    post:
+      operationId: onReaderDocumentFinished
+      tags:
+        - Webhooks
+      summary: A document was finished
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.archived:
+    post:
+      operationId: onReaderDocumentArchived
+      tags:
+        - Webhooks
+      summary: A document was archived
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.moved_to_later:
+    post:
+      operationId: onReaderDocumentMovedToLater
+      tags:
+        - Webhooks
+      summary: A document was moved to Later
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.moved_to_inbox:
+    post:
+      operationId: onReaderDocumentMovedToInbox
+      tags:
+        - Webhooks
+      summary: A document was moved to the inbox
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+  reader.document.shortlisted:
+    post:
+      operationId: onReaderDocumentShortlisted
+      tags:
+        - Webhooks
+      summary: A document was added to the shortlist
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderDocumentWebhook'
+      responses:
+        '200':
+          description: Received.
+components:
+  securitySchemes:
+    accessToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Send `Token YOUR_TOKEN`, including the word `Token`. Get one at https://readwise.io/access_token.
+    oauth2:
+      type: oauth2
+      description: 'Books API. Dynamic client registration: https://readwise.io/o/register/'
+      flows:
+        authorizationCode:
+          authorizationUrl: https://readwise.io/o/authorize/
+          tokenUrl: https://readwise.io/o/token/
+          scopes:
+            read: GET requests.
+            write: POST, PATCH and DELETE requests.
+    publicToken:
+      type: apiKey
+      in: header
+      name: Books-Public-Token
+      description: Reads published data on the public feed only. Safe to use in a public page.
+  responses:
+    BadRequest:
+      description: The request is not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+    Unauthorized:
+      description: The token is missing or not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    RateLimited:
+      description: Too many requests.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    BooksBadRequest:
+      description: The request is not valid. See `error.details`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksUnauthorized:
+      description: The token is missing or not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksForbidden:
+      description: The token lacks the scope or does not publish this account, or the account does not
+        have Books.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksNotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksPayloadTooLarge:
+      description: The body is larger than 1 MB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksRateLimited:
+      description: Too many requests.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+    BooksServerError:
+      description: Server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BooksErrorResponse'
+  schemas:
+    ApiError:
+      type: object
+      description: Error body of the Highlights v2 and Reader v3 APIs.
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Explanation of the error.
+    ValidationError:
+      description: Body of a 400 from the Highlights v2 and Reader v3 APIs. It can be an explanation,
+        a list of messages for each field, or an array with one entry per item.
+      anyOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          additionalProperties:
+            type: array
+            items: {}
+        - type: array
+          items: {}
+    HighlightTag:
+      type: object
+      description: A tag on a highlight or a highlight book.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    HighlightBookTag:
+      description: A tag as embedded in a highlight book.
+      allOf:
+        - $ref: '#/components/schemas/HighlightTag'
+        - type: object
+          properties:
+            user_book:
+              type: integer
+              description: Book id. Undocumented, but returned by the book list.
+    CreateHighlight:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          description: The highlight text.
+          maxLength: 8191
+        title:
+          type: string
+          description: Title of the book, article or podcast. Without one, the highlight goes into a generic
+            "Quotes" book.
+          maxLength: 511
+        author:
+          type: string
+          description: Author of the source.
+          maxLength: 1024
+        image_url:
+          type: string
+          description: Cover image URL of the source.
+          maxLength: 2047
+        source_url:
+          type: string
+          description: URL of the source.
+          maxLength: 2047
+        source_type:
+          type: string
+          description: Unique identifier of your app, with no spaces. `book`, `article` and `podcast`
+            are accepted for legacy integrations.
+          minLength: 3
+          maxLength: 64
+          examples:
+            - my_app
+        category:
+          type: string
+          description: Defaults to `articles` when `source_url` is set, otherwise `books`.
+          enum:
+            - books
+            - articles
+            - tweets
+            - podcasts
+        note:
+          type: string
+          description: Note on the highlight. Supports inline tagging.
+          maxLength: 8191
+        location:
+          type: integer
+          description: Position in the source, used for ordering. Seconds from the start when `location_type`
+            is `time_offset`.
+        location_type:
+          type: string
+          description: If this is not `order`, also send `location`.
+          enum:
+            - page
+            - location
+            - none
+            - order
+            - offset
+            - time_offset
+          default: order
+        highlighted_at:
+          type: string
+          description: When the highlight was taken. Defaults to UTC when no offset is given.
+          format: date-time
+        highlight_url:
+          type: string
+          description: Unique URL of the highlight. Sending the same URL with new text updates the existing
+            highlight.
+          maxLength: 4095
+    CreateHighlightsRequest:
+      type: object
+      required:
+        - highlights
+      properties:
+        highlights:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateHighlight'
+          minItems: 1
+    HighlightBook:
+      type: object
+      description: 'A source of highlights: a book, article, tweet thread or podcast. Not the same as
+        a `Book` in the Books API.'
+      required:
+        - id
+        - title
+        - author
+        - category
+        - source
+        - num_highlights
+        - last_highlight_at
+        - updated
+        - cover_image_url
+        - highlights_url
+        - source_url
+        - asin
+        - tags
+        - document_note
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type:
+            - string
+            - 'null'
+        category:
+          type: string
+          enum:
+            - books
+            - articles
+            - tweets
+            - supplementals
+            - podcasts
+        source:
+          type: string
+          examples:
+            - kindle
+        num_highlights:
+          type: integer
+        last_highlight_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        updated:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        cover_image_url:
+          type:
+            - string
+            - 'null'
+        highlights_url:
+          type: string
+        source_url:
+          type:
+            - string
+            - 'null'
+        asin:
+          type:
+            - string
+            - 'null'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightBookTag'
+        document_note:
+          type:
+            - string
+            - 'null'
+        resurface_weighting:
+          type: number
+          description: Not shown in the documented detail and update responses.
+        source_syncs_all_books_together:
+          type: boolean
+          description: Not shown in the documented detail and update responses.
+    CreatedHighlightBook:
+      allOf:
+        - $ref: '#/components/schemas/HighlightBook'
+        - type: object
+          required:
+            - modified_highlights
+          properties:
+            modified_highlights:
+              type: array
+              description: Ids of the highlights this request created or updated.
+              items:
+                type: integer
+    Highlight:
+      type: object
+      required:
+        - id
+        - text
+        - note
+        - location
+        - location_type
+        - highlighted_at
+        - created_at
+        - url
+        - color
+        - updated
+        - book_id
+        - external_id
+        - tags
+        - end_location
+        - readwise_url
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        note:
+          type:
+            - string
+            - 'null'
+        location:
+          type:
+            - integer
+            - 'null'
+        location_type:
+          type: string
+        highlighted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        url:
+          type:
+            - string
+            - 'null'
+        color:
+          type:
+            - string
+            - 'null'
+          description: Can be an empty string.
+        updated:
+          type: string
+          format: date-time
+        book_id:
+          type: integer
+        external_id:
+          type:
+            - string
+            - 'null'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightTag'
+        end_location:
+          type:
+            - integer
+            - 'null'
+        readwise_url:
+          type: string
+    UpdateHighlightRequest:
+      type: object
+      properties:
+        text:
+          type: string
+        note:
+          type: string
+        location:
+          type: integer
+          description: Documented as a string, but described as an integer and returned as one.
+        url:
+          type: string
+        color:
+          type: string
+          enum:
+            - yellow
+            - blue
+            - pink
+            - orange
+            - green
+            - purple
+      minProperties: 1
+    HighlightPage:
+      type: object
+      required:
+        - count
+        - next
+        - previous
+        - results
+      properties:
+        count:
+          type: integer
+          description: Total results across all pages.
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page, or null.
+          format: uri
+        previous:
+          type:
+            - string
+            - 'null'
+          description: URL of the previous page, or null.
+          format: uri
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Highlight'
+    HighlightBookPage:
+      type: object
+      required:
+        - count
+        - next
+        - previous
+        - results
+      properties:
+        count:
+          type: integer
+          description: Total results across all pages.
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page, or null.
+          format: uri
+        previous:
+          type:
+            - string
+            - 'null'
+          description: URL of the previous page, or null.
+          format: uri
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightBook'
+    HighlightTagPage:
+      type: object
+      required:
+        - count
+        - next
+        - previous
+        - results
+      properties:
+        count:
+          type: integer
+          description: Total results across all pages.
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page, or null.
+          format: uri
+        previous:
+          type:
+            - string
+            - 'null'
+          description: URL of the previous page, or null.
+          format: uri
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightTag'
+    UpdateHighlightBookRequest:
+      type: object
+      properties:
+        title_override:
+          type: string
+          description: Shown in place of the original title.
+        author_override:
+          type: string
+          description: Shown in place of the original author.
+        category:
+          type: string
+          enum:
+            - books
+            - articles
+            - tweets
+            - podcasts
+        cover_image:
+          type:
+            - string
+            - 'null'
+          description: Base64 image or data URI. JPEG, PNG, GIF or WebP. null restores the default cover.
+      minProperties: 1
+    HighlightTagRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Tag name.
+          maxLength: 127
+    HighlightBookTagRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Tag name.
+          maxLength: 512
+    ExportedHighlight:
+      type: object
+      required:
+        - id
+        - is_deleted
+        - text
+        - location
+        - location_type
+        - note
+        - color
+        - highlighted_at
+        - created_at
+        - updated_at
+        - external_id
+        - end_location
+        - url
+        - book_id
+        - tags
+        - is_favorite
+        - is_discard
+        - readwise_url
+      properties:
+        id:
+          type: integer
+        is_deleted:
+          type: boolean
+        text:
+          type: string
+        location:
+          type:
+            - integer
+            - 'null'
+        location_type:
+          type: string
+        note:
+          type:
+            - string
+            - 'null'
+        color:
+          type:
+            - string
+            - 'null'
+        highlighted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        external_id:
+          type:
+            - string
+            - 'null'
+        end_location:
+          type:
+            - integer
+            - 'null'
+        url:
+          type:
+            - string
+            - 'null'
+        book_id:
+          type: integer
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightTag'
+        is_favorite:
+          type: boolean
+        is_discard:
+          type: boolean
+        readwise_url:
+          type: string
+    ExportedBook:
+      type: object
+      required:
+        - user_book_id
+        - is_deleted
+        - title
+        - author
+        - readable_title
+        - source
+        - cover_image_url
+        - unique_url
+        - book_tags
+        - category
+        - document_note
+        - summary
+        - readwise_url
+        - source_url
+        - external_id
+        - asin
+        - highlights
+      properties:
+        user_book_id:
+          type: integer
+        is_deleted:
+          type: boolean
+        title:
+          type: string
+        author:
+          type:
+            - string
+            - 'null'
+        readable_title:
+          type: string
+        source:
+          type: string
+        cover_image_url:
+          type:
+            - string
+            - 'null'
+        unique_url:
+          type:
+            - string
+            - 'null'
+        book_tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightTag'
+        category:
+          type: string
+          enum:
+            - books
+            - articles
+            - tweets
+            - supplementals
+            - podcasts
+        document_note:
+          type:
+            - string
+            - 'null'
+        summary:
+          type:
+            - string
+            - 'null'
+        readwise_url:
+          type: string
+        source_url:
+          type:
+            - string
+            - 'null'
+        external_id:
+          type:
+            - string
+            - 'null'
+          description: Id in the source system. Currently only set when `source` is `reader`.
+        asin:
+          type:
+            - string
+            - 'null'
+        highlights:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedHighlight'
+    ExportPage:
+      type: object
+      required:
+        - count
+        - nextPageCursor
+        - results
+      properties:
+        count:
+          type: integer
+        nextPageCursor:
+          type:
+            - integer
+            - string
+            - 'null'
+          description: Pass as `pageCursor` to get the next page. null on the last page. Documented as
+            a string, but returned as an integer.
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportedBook'
+    DailyReviewHighlight:
+      type: object
+      required:
+        - id
+        - text
+        - title
+        - author
+        - url
+        - source_url
+        - source_type
+        - category
+        - location_type
+        - location
+        - note
+        - highlighted_at
+        - highlight_url
+        - image_url
+        - api_source
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        title:
+          type: string
+        author:
+          type:
+            - string
+            - 'null'
+        url:
+          type:
+            - string
+            - 'null'
+        source_url:
+          type:
+            - string
+            - 'null'
+        source_type:
+          type: string
+        category:
+          type:
+            - string
+            - 'null'
+        location_type:
+          type: string
+        location:
+          type:
+            - integer
+            - 'null'
+        note:
+          type:
+            - string
+            - 'null'
+        highlighted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        highlight_url:
+          type:
+            - string
+            - 'null'
+        image_url:
+          type:
+            - string
+            - 'null'
+        api_source:
+          type:
+            - string
+            - 'null'
+        user_book_id:
+          type:
+            - integer
+            - 'null'
+          description: Undocumented.
+    DailyReview:
+      type: object
+      required:
+        - review_id
+        - review_url
+        - review_completed
+        - highlights
+      properties:
+        review_id:
+          type: integer
+        review_url:
+          type: string
+        review_completed:
+          type: boolean
+        highlights:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyReviewHighlight'
+    CompletedDailyReview:
+      type: object
+      required:
+        - review_id
+        - review_completed
+      properties:
+        review_id:
+          type: integer
+        review_completed:
+          type: boolean
+    SaveDocumentRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: The document's unique URL. Use a made-up value such as `https://yourapp.com#document1`
+            if there is none.
+        html:
+          type: string
+          description: Document content. When omitted, Reader scrapes `url`.
+        should_clean_html:
+          type: boolean
+          description: Clean the HTML and parse its metadata. Only valid with `html`.
+          default: false
+        title:
+          type: string
+          description: Overwrites the original title.
+        author:
+          type: string
+          description: Overwrites the original author.
+        summary:
+          type: string
+        language:
+          type: string
+          description: Language code, such as `en` or `en-US`.
+        published_date:
+          type: string
+          description: ISO 8601 date or datetime. Defaults to UTC.
+          examples:
+            - '2020-07-14T20:11:24+00:00'
+        image_url:
+          type: string
+          description: Cover image URL.
+        location:
+          type: string
+          description: Falls back to the user's default location if this one is not enabled in their settings.
+          enum:
+            - new
+            - later
+            - archive
+            - feed
+          default: new
+        category:
+          type: string
+          description: Guessed from the URL when omitted.
+          enum:
+            - article
+            - email
+            - rss
+            - pdf
+            - epub
+            - tweet
+            - video
+        saved_using:
+          type: string
+          description: Source of the document.
+        tags:
+          type: array
+          description: Tag names.
+          items:
+            type: string
+        notes:
+          type: string
+          description: Top-level note on the document.
+    SaveHighlightRequest:
+      type: object
+      required:
+        - parent_id
+        - content
+      properties:
+        parent_id:
+          type: string
+          description: Id of the document to highlight.
+        content:
+          type: string
+          description: The passage to highlight, as it reads in the parent's content. A 400 is returned
+            if it cannot be found.
+        category:
+          type: string
+          enum:
+            - highlight
+        notes:
+          type: string
+          description: Note on the highlight. An empty string clears an existing note.
+        saved_using:
+          type: string
+        tags:
+          type: array
+          description: Tag names.
+          items:
+            type: string
+      additionalProperties: false
+    SavedDocument:
+      type: object
+      required:
+        - id
+        - url
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+    ReaderDocumentTag:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          examples:
+            - generated
+        created:
+          type: integer
+          description: Unix time in milliseconds.
+    ReaderDocumentBase:
+      type: object
+      description: Fields shared by Document LIST and webhook payloads.
+      required:
+        - id
+        - url
+        - source_url
+        - title
+        - author
+        - source
+        - category
+        - location
+        - tags
+        - site_name
+        - word_count
+        - reading_time
+        - created_at
+        - updated_at
+        - notes
+        - published_date
+        - summary
+        - image_url
+        - parent_id
+        - reading_progress
+        - first_opened_at
+        - last_opened_at
+        - saved_at
+        - last_moved_at
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        source_url:
+          type:
+            - string
+            - 'null'
+        title:
+          type:
+            - string
+            - 'null'
+        author:
+          type:
+            - string
+            - 'null'
+        source:
+          type:
+            - string
+            - 'null'
+        category:
+          type: string
+          description: '`podcast` is undocumented.'
+          enum:
+            - article
+            - email
+            - rss
+            - highlight
+            - note
+            - pdf
+            - epub
+            - tweet
+            - video
+            - podcast
+        location:
+          type:
+            - string
+            - 'null'
+          enum:
+            - new
+            - later
+            - shortlist
+            - archive
+            - feed
+            - null
+        tags:
+          type:
+            - object
+            - 'null'
+          description: Tags by tag key.
+          additionalProperties:
+            $ref: '#/components/schemas/ReaderDocumentTag'
+        site_name:
+          type:
+            - string
+            - 'null'
+        word_count:
+          type:
+            - integer
+            - 'null'
+        reading_time:
+          type:
+            - string
+            - 'null'
+          examples:
+            - 4 mins
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        notes:
+          type:
+            - string
+            - 'null'
+        published_date:
+          type:
+            - string
+            - 'null'
+          examples:
+            - '2023-03-22'
+        summary:
+          type:
+            - string
+            - 'null'
+        image_url:
+          type:
+            - string
+            - 'null'
+        parent_id:
+          type:
+            - string
+            - 'null'
+          description: 'Set on highlights and notes: the document or highlight they belong to.'
+        reading_progress:
+          type:
+            - number
+            - 'null'
+          description: Fraction from 0 to 1.
+        first_opened_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_opened_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        saved_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_moved_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ReaderDocument:
+      description: A document in Reader. Highlights and notes are documents too.
+      allOf:
+        - $ref: '#/components/schemas/ReaderDocumentBase'
+        - type: object
+          properties:
+            content:
+              type:
+                - string
+                - 'null'
+              description: Undocumented. Set on highlights and notes, null on other documents.
+            listening_time:
+              type:
+                - string
+                - 'null'
+            highlight_offset:
+              type:
+                - integer
+                - 'null'
+              description: 'Highlights only: character offset in the parent''s plain text.'
+            highlight_location:
+              type:
+                - string
+                - 'null'
+              description: 'Highlights only: `<start>,<end>` DOM positions in the parent''s `html_content`.'
+            html_content:
+              type:
+                - string
+                - 'null'
+              description: Only with `withHtmlContent=true`.
+            raw_source_url:
+              type:
+                - string
+                - 'null'
+              description: Only with `withRawSourceUrl=true`. Valid for one hour.
+    ReaderDocumentPage:
+      type: object
+      required:
+        - count
+        - nextPageCursor
+        - results
+      properties:
+        count:
+          type: integer
+        nextPageCursor:
+          type:
+            - string
+            - 'null'
+          description: Pass as `pageCursor` to get the next page. null on the last page.
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReaderDocument'
+    UpdateDocumentRequest:
+      type: object
+      description: Omitted fields are unchanged. Highlights accept only `notes` and `tags`.
+      properties:
+        title:
+          type: string
+          description: Overwrites the original title.
+        author:
+          type: string
+          description: Overwrites the original author.
+        summary:
+          type: string
+        language:
+          type: string
+          description: Language code, such as `en` or `en-US`.
+        published_date:
+          type: string
+          description: ISO 8601 date or datetime. Defaults to UTC.
+          examples:
+            - '2020-07-14T20:11:24+00:00'
+        image_url:
+          type: string
+          description: Cover image URL.
+        seen:
+          type: boolean
+          description: true fills in `first_opened_at` and `last_opened_at`; false clears them.
+        reading_progress:
+          type: number
+          description: Fraction from 0 to 1. Not supported for PDFs.
+          minimum: 0
+          maximum: 1
+        location:
+          type: string
+          description: Falls back to the user's default location if this one is not enabled in their settings.
+          enum:
+            - new
+            - later
+            - archive
+            - feed
+        category:
+          type: string
+          enum:
+            - article
+            - email
+            - rss
+            - highlight
+            - note
+            - pdf
+            - epub
+            - tweet
+            - video
+        tags:
+          type: array
+          description: Tag names. Replaces all existing tags.
+          items:
+            type: string
+        notes:
+          type: string
+          description: Replaces the note. An empty string clears it.
+      minProperties: 1
+    BulkUpdateDocumentItem:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          description: Document to update.
+        title:
+          type: string
+          description: Overwrites the original title.
+        author:
+          type: string
+          description: Overwrites the original author.
+        summary:
+          type: string
+        language:
+          type: string
+          description: Language code, such as `en` or `en-US`.
+        published_date:
+          type: string
+          description: ISO 8601 date or datetime. Defaults to UTC.
+          examples:
+            - '2020-07-14T20:11:24+00:00'
+        image_url:
+          type: string
+          description: Cover image URL.
+        seen:
+          type: boolean
+          description: true fills in `first_opened_at` and `last_opened_at`; false clears them.
+        reading_progress:
+          type: number
+          description: Fraction from 0 to 1. Not supported for PDFs.
+          minimum: 0
+          maximum: 1
+        location:
+          type: string
+          description: Falls back to the user's default location if this one is not enabled in their settings.
+          enum:
+            - new
+            - later
+            - archive
+            - feed
+        category:
+          type: string
+          enum:
+            - article
+            - email
+            - rss
+            - pdf
+            - epub
+            - tweet
+            - video
+        tags:
+          type: array
+          description: Tag names. Replaces all existing tags.
+          items:
+            type: string
+        notes:
+          type: string
+          description: Replaces the note. An empty string clears it.
+    BulkUpdateDocumentsRequest:
+      type: object
+      required:
+        - updates
+      properties:
+        updates:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkUpdateDocumentItem'
+          minItems: 1
+          maxItems: 50
+    BulkUpdateDocumentResult:
+      type: object
+      required:
+        - id
+        - success
+      properties:
+        id:
+          type: string
+        success:
+          type: boolean
+        error:
+          type: string
+          description: Set when `success` is false.
+    BulkUpdateDocumentsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkUpdateDocumentResult'
+    ReaderTag:
+      type: object
+      required:
+        - key
+        - name
+      properties:
+        key:
+          type: string
+          description: Use with the `tag` filter of Document LIST.
+        name:
+          type: string
+    ReaderTagPage:
+      type: object
+      required:
+        - count
+        - nextPageCursor
+        - results
+      properties:
+        count:
+          type: integer
+        nextPageCursor:
+          type:
+            - string
+            - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReaderTag'
+    BooksErrorDetail:
+      type: object
+      required:
+        - location
+        - field
+        - code
+        - message
+      properties:
+        location:
+          type: string
+          enum:
+            - path
+            - query
+            - body
+        field:
+          type: string
+          description: Dotted path, such as `items.2.product.isbn`.
+        code:
+          type: string
+          enum:
+            - missing
+            - invalid_value
+            - not_found
+            - too_many_items
+        message:
+          type: string
+    BooksError:
+      type: object
+      required:
+        - code
+        - message
+        - details
+      properties:
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - invalid_value
+            - not_found
+            - unauthenticated
+            - forbidden
+            - insufficient_scope
+            - payload_too_large
+            - rate_limited
+            - server_error
+        message:
+          type: string
+          description: Never repeats the value you sent.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/BooksErrorDetail'
+    BooksErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/BooksError'
+    Product:
+      type: object
+      description: One edition in the Books catalog.
+      required:
+        - id
+        - title
+        - author
+        - format
+        - isbn
+        - asin
+        - language_code
+        - publishing_date
+        - page_count
+        - word_count
+        - summary
+        - cover_url
+        - cover_thumbnail_url
+        - store_url
+      properties:
+        id:
+          type: string
+          description: Catalog product id. A string, because the value is too large for a JavaScript number.
+        title:
+          type:
+            - string
+            - 'null'
+          maxLength: 511
+        author:
+          type:
+            - string
+            - 'null'
+          maxLength: 511
+        format:
+          type:
+            - string
+            - 'null'
+        isbn:
+          type:
+            - string
+            - 'null'
+          description: ISBN-13.
+        asin:
+          type:
+            - string
+            - 'null'
+          maxLength: 10
+        language_code:
+          type:
+            - string
+            - 'null'
+          maxLength: 16
+        publishing_date:
+          type:
+            - string
+            - 'null'
+          format: date
+        page_count:
+          type:
+            - integer
+            - 'null'
+        word_count:
+          type:
+            - integer
+            - 'null'
+        summary:
+          type:
+            - string
+            - 'null'
+          description: Publisher description.
+        cover_url:
+          type:
+            - string
+            - 'null'
+        cover_thumbnail_url:
+          type:
+            - string
+            - 'null'
+          description: Cover image 320 pixels wide.
+        store_url:
+          type:
+            - string
+            - 'null'
+    Book:
+      type: object
+      description: One entry in the user's Books library.
+      required:
+        - id
+        - title
+        - author
+        - status
+        - is_private
+        - creation_origin
+        - progress
+        - started_reading_at
+        - finished_reading_at
+        - status_changed_at
+        - rating
+        - review
+        - note
+        - manual_total_pages
+        - manual_total_seconds
+        - list_ids
+        - product
+        - created
+        - updated
+      properties:
+        id:
+          type: integer
+        title:
+          type:
+            - string
+            - 'null'
+        author:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          description: Shelf.
+          enum:
+            - unsorted
+            - interested
+            - want_to_read
+            - currently_reading
+            - paused
+            - finished
+            - did_not_finish
+            - deleted
+        is_private:
+          type: boolean
+          description: Hidden from the user's profile and feed.
+        creation_origin:
+          type: string
+          enum:
+            - bookstore_ebook
+            - uploaded_ebook
+            - physical
+            - kindle
+            - audible
+            - goodreads
+            - storygraph
+            - bookwise
+            - glose_migration
+            - api
+        progress:
+          type:
+            - number
+            - 'null'
+          description: Fraction from 0 to 1.
+          minimum: 0
+          maximum: 1
+        started_reading_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_reading_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        status_changed_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        rating:
+          type:
+            - number
+            - 'null'
+          description: 0.25 to 5, in steps of 0.25.
+        review:
+          type:
+            - string
+            - 'null'
+        note:
+          type:
+            - string
+            - 'null'
+          description: Private note. Read only.
+        manual_total_pages:
+          type:
+            - integer
+            - 'null'
+        manual_total_seconds:
+          type:
+            - integer
+            - 'null'
+        list_ids:
+          type: array
+          items:
+            type: string
+        product:
+          oneOf:
+            - $ref: '#/components/schemas/Product'
+            - type: 'null'
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          description: Not changed by edits to rating, review, note or progress.
+          format: date-time
+    ProductIdentity:
+      type: object
+      description: 'Send one identity: `id`, `isbn`, `asin`, or `title` with `author`. They are tried
+        in that order.'
+      properties:
+        id:
+          type: string
+          description: Catalog product id of any edition.
+          pattern: ^\d{1,20}$
+        isbn:
+          type: string
+          description: ISBN-10 or ISBN-13. Hyphens allowed.
+          minLength: 10
+          maxLength: 17
+        asin:
+          type: string
+          minLength: 10
+          maxLength: 10
+        title:
+          type: string
+          description: Send with `author`.
+          minLength: 1
+          maxLength: 511
+        author:
+          type: string
+          description: Send with `title`.
+          minLength: 1
+          maxLength: 511
+      minProperties: 1
+    CreateBookItem:
+      type: object
+      required:
+        - product
+      properties:
+        product:
+          $ref: '#/components/schemas/ProductIdentity'
+        status:
+          type: string
+          description: Shelf.
+          enum:
+            - interested
+            - want_to_read
+            - currently_reading
+            - paused
+            - finished
+            - did_not_finish
+            - deleted
+          default: want_to_read
+        started_reading_at:
+          type: string
+          format: date-time
+        finished_reading_at:
+          type: string
+          format: date-time
+        rating:
+          type: number
+          description: 0.25 to 5, in steps of 0.25.
+          minimum: 0.25
+          maximum: 5
+          multipleOf: 0.25
+        review:
+          type: string
+          minLength: 1
+          maxLength: 10000
+        manual_total_pages:
+          type: integer
+          description: Pages in the paper copy. Set it before recording paper sessions.
+          minimum: 1
+          maximum: 5000
+        manual_total_seconds:
+          type: integer
+          description: Length of the audiobook. Set it before recording audiobook sessions.
+          minimum: 1
+          maximum: 360000
+    UpdateBookItem:
+      type: object
+      description: Omitted fields are unchanged.
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          description: Shelf.
+          enum:
+            - interested
+            - want_to_read
+            - currently_reading
+            - paused
+            - finished
+            - did_not_finish
+            - deleted
+        started_reading_at:
+          type:
+            - string
+            - 'null'
+          description: null clears it.
+          format: date-time
+        finished_reading_at:
+          type:
+            - string
+            - 'null'
+          description: null clears it.
+          format: date-time
+        rating:
+          type:
+            - number
+            - 'null'
+          description: 0.25 to 5, in steps of 0.25.
+          minimum: 0.25
+          maximum: 5
+          multipleOf: 0.25
+        review:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+          maxLength: 10000
+        manual_total_pages:
+          type: integer
+          description: Pages in the paper copy. Set it before recording paper sessions.
+          minimum: 1
+          maximum: 5000
+        manual_total_seconds:
+          type: integer
+          description: Length of the audiobook. Set it before recording audiobook sessions.
+          minimum: 1
+          maximum: 360000
+    BookPage:
+      type: object
+      required:
+        - results
+        - next
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page. null on the last page. Carries no credential, so send the
+            same auth header.
+          format: uri
+    CreateBooksRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateBookItem'
+          minItems: 1
+          maxItems: 10
+    CreateBookResult:
+      type: object
+      required:
+        - status
+        - matched_by
+        - book_id
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - created
+            - existing
+            - error
+        matched_by:
+          type:
+            - string
+            - 'null'
+          enum:
+            - id
+            - isbn
+            - asin
+            - title_author
+            - null
+        book_id:
+          type:
+            - integer
+            - 'null'
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    CreateBooksResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/CreateBookResult'
+    UpdateBooksRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateBookItem'
+          minItems: 1
+          maxItems: 100
+    UpdateBookResult:
+      type: object
+      required:
+        - id
+        - status
+        - error
+      properties:
+        id:
+          type:
+            - integer
+            - 'null'
+        status:
+          type: string
+          enum:
+            - updated
+            - error
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    UpdateBooksResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/UpdateBookResult'
+    DeleteBookResult:
+      type: object
+      required:
+        - id
+        - status
+        - error
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - deleted
+            - error
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    DeleteBooksResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/DeleteBookResult'
+    BookwiseList:
+      type: object
+      description: A named collection of books.
+      required:
+        - id
+        - name
+        - description
+        - book_count
+        - created
+        - updated
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          description: Empty when the list has none.
+        book_count:
+          type: integer
+          description: Leaves out books on the deleted shelf.
+          minimum: 0
+        created:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        updated:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    BookwiseListsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: Every list, most recently changed first.
+          items:
+            $ref: '#/components/schemas/BookwiseList'
+    CreateListRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 300
+          default: ''
+    UpdateListRequest:
+      type: object
+      description: Omitted fields are unchanged.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          description: An empty string clears it.
+          maxLength: 300
+    AddListBooksRequest:
+      type: object
+      required:
+        - ids
+      properties:
+        ids:
+          type: array
+          description: Book ids.
+          items:
+            type: integer
+          minItems: 1
+          maxItems: 100
+    ListMembershipResult:
+      type: object
+      required:
+        - id
+        - status
+        - error
+      properties:
+        id:
+          type: integer
+          description: Book id.
+        status:
+          type: string
+          enum:
+            - added
+            - removed
+            - error
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    ListMembershipResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/ListMembershipResult'
+    Upload:
+      type: object
+      description: An EPUB file on its way into the library. `book` is null until `upload_status` is `ready`.
+      required:
+        - id
+        - file_name
+        - upload_status
+        - expires_at
+        - book
+        - created
+        - updated
+      properties:
+        id:
+          type: integer
+        file_name:
+          type: string
+        upload_status:
+          type: string
+          enum:
+            - pending
+            - processing
+            - ready
+            - failed
+        expires_at:
+          type: string
+          description: When the upload URL stops working.
+          format: date-time
+        book:
+          oneOf:
+            - $ref: '#/components/schemas/Book'
+            - type: 'null'
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+    CreateUploadItem:
+      type: object
+      required:
+        - file_name
+        - size
+      properties:
+        file_name:
+          type: string
+          description: Must end in `.epub`.
+          minLength: 1
+          maxLength: 255
+        size:
+          type: integer
+          description: Exact file size in bytes.
+          minimum: 1
+          maximum: 500000000
+    CreateUploadsRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateUploadItem'
+          minItems: 1
+          maxItems: 10
+    CreateUploadResult:
+      type: object
+      required:
+        - status
+        - upload
+        - upload_url
+        - upload_headers
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - created
+            - error
+        upload:
+          oneOf:
+            - $ref: '#/components/schemas/Upload'
+            - type: 'null'
+        upload_url:
+          type:
+            - string
+            - 'null'
+          description: URL to PUT the file to. Works for 30 minutes.
+        upload_headers:
+          type:
+            - object
+            - 'null'
+          description: Headers the PUT must send.
+          additionalProperties:
+            type: string
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    CreateUploadsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/CreateUploadResult'
+    CompleteUploadItem:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          description: Upload id.
+        status:
+          type: string
+          description: Shelf. `interested` and `paused` must be turned on in the app.
+          enum:
+            - want_to_read
+            - currently_reading
+            - finished
+            - did_not_finish
+            - interested
+            - paused
+          default: want_to_read
+    CompleteUploadsRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompleteUploadItem'
+          minItems: 1
+          maxItems: 10
+    CompleteUploadResult:
+      type: object
+      required:
+        - status
+        - upload
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - processing
+            - existing
+            - error
+        upload:
+          oneOf:
+            - $ref: '#/components/schemas/Upload'
+            - type: 'null'
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    CompleteUploadsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/CompleteUploadResult'
+    UploadPage:
+      type: object
+      required:
+        - results
+        - next
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Upload'
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page. null on the last page. Carries no credential, so send the
+            same auth header.
+          format: uri
+    Device:
+      type: object
+      required:
+        - model
+        - type
+        - vendor
+      properties:
+        model:
+          type:
+            - string
+            - 'null'
+        type:
+          type:
+            - string
+            - 'null'
+          description: Not limited to the values accepted when recording.
+        vendor:
+          type:
+            - string
+            - 'null'
+    Session:
+      type: object
+      description: One period of reading in one book.
+      required:
+        - id
+        - book_id
+        - started_at
+        - ended_at
+        - paused_seconds
+        - total_time_seconds
+        - total_xp
+        - total_highlights
+        - format
+        - percent_at_start
+        - percent_at_end
+        - page_at_start
+        - page_at_end
+        - seconds_at_start
+        - seconds_at_end
+        - timezone
+        - local_date
+        - origin
+        - device
+        - caption
+        - published_at
+        - created
+        - updated
+        - deleted_at
+        - is_deleted
+      properties:
+        id:
+          type: integer
+        book_id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type:
+            - string
+            - 'null'
+          description: null while a session in the app is running.
+          format: date-time
+        paused_seconds:
+          type: integer
+          minimum: 0
+        total_time_seconds:
+          type:
+            - integer
+            - 'null'
+          description: Reading time without pauses.
+          minimum: 0
+        total_xp:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+        total_highlights:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+        format:
+          type:
+            - string
+            - 'null'
+          description: Decides which position fields are set.
+          enum:
+            - paper
+            - ebook
+            - audiobook
+            - null
+        percent_at_start:
+          type:
+            - number
+            - 'null'
+          description: For `ebook`.
+          minimum: 0
+          maximum: 1
+        percent_at_end:
+          type:
+            - number
+            - 'null'
+          description: For `ebook`.
+          minimum: 0
+          maximum: 1
+        page_at_start:
+          type:
+            - integer
+            - 'null'
+          description: For `paper`.
+          minimum: 0
+        page_at_end:
+          type:
+            - integer
+            - 'null'
+          description: For `paper`.
+          minimum: 0
+        seconds_at_start:
+          type:
+            - integer
+            - 'null'
+          description: For `audiobook`.
+          minimum: 0
+        seconds_at_end:
+          type:
+            - integer
+            - 'null'
+          description: For `audiobook`.
+          minimum: 0
+        timezone:
+          type:
+            - string
+            - 'null'
+        local_date:
+          type:
+            - string
+            - 'null'
+          description: Day of the session in its time zone.
+          format: date
+        origin:
+          type: string
+          enum:
+            - bookwise
+            - kindle
+            - audible
+            - manual
+            - api
+        device:
+          oneOf:
+            - $ref: '#/components/schemas/Device'
+            - type: 'null'
+        caption:
+          type:
+            - string
+            - 'null'
+          description: Caption on the feed post.
+        published_at:
+          type:
+            - string
+            - 'null'
+          description: null when the session is not in the feed.
+          format: date-time
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          description: Not changed by caption edits.
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        is_deleted:
+          type: boolean
+    SessionPage:
+      type: object
+      required:
+        - results
+        - next
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page. null on the last page. Carries no credential, so send the
+            same auth header.
+          format: uri
+    DeviceInfo:
+      type: object
+      properties:
+        model:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          type: string
+          enum:
+            - Handset
+            - Tablet
+            - E-Reader
+        vendor:
+          type: string
+          minLength: 1
+          maxLength: 100
+    CreateSessionItem:
+      type: object
+      description: A finished session. Send the position pair that matches `format`.
+      required:
+        - book_id
+        - started_at
+        - ended_at
+        - format
+      properties:
+        book_id:
+          type: integer
+          description: Book in the user's library.
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+        paused_seconds:
+          type: integer
+          minimum: 0
+          default: 0
+        format:
+          type: string
+          description: Decides which pair of position fields is required.
+          enum:
+            - paper
+            - ebook
+            - audiobook
+        percent_at_start:
+          type: number
+          description: Required for `ebook`.
+          minimum: 0
+          maximum: 1
+        percent_at_end:
+          type: number
+          description: Required for `ebook`.
+          minimum: 0
+          maximum: 1
+        page_at_start:
+          type: integer
+          description: Required for `paper`.
+          minimum: 0
+          maximum: 5000
+        page_at_end:
+          type: integer
+          description: Required for `paper`.
+          minimum: 0
+          maximum: 5000
+        seconds_at_start:
+          type: integer
+          description: Required for `audiobook`.
+          minimum: 0
+          maximum: 360000
+        seconds_at_end:
+          type: integer
+          description: Required for `audiobook`.
+          minimum: 0
+          maximum: 360000
+        timezone:
+          type: string
+          description: IANA time zone. Defaults to the profile's.
+          maxLength: 63
+        device:
+          $ref: '#/components/schemas/DeviceInfo'
+        publish_to_feed:
+          type: boolean
+          default: false
+    CreateSessionsRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateSessionItem'
+          minItems: 1
+          maxItems: 10
+    CreateSessionResult:
+      type: object
+      required:
+        - status
+        - session_id
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - created
+            - existing
+            - error
+        session_id:
+          type:
+            - integer
+            - 'null'
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    CreateSessionsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/CreateSessionResult'
+    UpdateSessionItem:
+      type: object
+      required:
+        - id
+        - caption
+      properties:
+        id:
+          type: integer
+        caption:
+          type:
+            - string
+            - 'null'
+          description: null or an empty string removes it.
+          maxLength: 2000
+    UpdateSessionsRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateSessionItem'
+          minItems: 1
+          maxItems: 100
+    UpdateSessionResult:
+      type: object
+      required:
+        - id
+        - status
+        - error
+      properties:
+        id:
+          type:
+            - integer
+            - 'null'
+        status:
+          type: string
+          enum:
+            - updated
+            - error
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    UpdateSessionsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/UpdateSessionResult'
+    DeleteSessionResult:
+      type: object
+      required:
+        - id
+        - status
+        - error
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - deleted
+            - error
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/BooksError'
+            - type: 'null'
+    DeleteSessionsResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One result per item, in the order sent.
+          items:
+            $ref: '#/components/schemas/DeleteSessionResult'
+    ReadingDay:
+      type: object
+      required:
+        - date
+        - session_count
+        - total_time_seconds
+        - total_xp
+        - book_ids
+      properties:
+        date:
+          type: string
+          format: date
+        session_count:
+          type: integer
+          minimum: 0
+        total_time_seconds:
+          type: integer
+          minimum: 0
+        total_xp:
+          type: integer
+          minimum: 0
+        book_ids:
+          type: array
+          items:
+            type: integer
+    SessionsByDayResponse:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          description: One item per day, including days without sessions.
+          items:
+            $ref: '#/components/schemas/ReadingDay'
+          minItems: 1
+          maxItems: 367
+    StatsSummary:
+      type: object
+      required:
+        - period
+        - year
+        - books_started
+        - books_finished
+        - session_count
+        - total_time_seconds
+        - total_xp
+        - reading_days
+        - target_books_read
+      properties:
+        period:
+          type: string
+          enum:
+            - year
+            - all_time
+        year:
+          type:
+            - integer
+            - 'null'
+        books_started:
+          type: integer
+          minimum: 0
+        books_finished:
+          type: integer
+          minimum: 0
+        session_count:
+          type: integer
+          minimum: 0
+        total_time_seconds:
+          type: integer
+          minimum: 0
+        total_xp:
+          type: integer
+          minimum: 0
+        reading_days:
+          type: integer
+          minimum: 0
+        target_books_read:
+          type:
+            - integer
+            - 'null'
+          description: Reading goal for the year.
+          minimum: 1
+          maximum: 10000
+    CreatePublicTokenRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Label for the site the token is for.
+          minLength: 1
+          maxLength: 100
+    PublicToken:
+      type: object
+      required:
+        - id
+        - name
+        - token_prefix
+        - profile_id
+        - created
+      properties:
+        id:
+          type: integer
+        name:
+          type:
+            - string
+            - 'null'
+          maxLength: 100
+        token_prefix:
+          type: string
+        profile_id:
+          type: integer
+          description: Account id, used in public feed URLs.
+        created:
+          type: string
+          format: date-time
+    CreatedPublicToken:
+      allOf:
+        - $ref: '#/components/schemas/PublicToken'
+        - type: object
+          required:
+            - token
+          properties:
+            token:
+              type: string
+              description: The token value. Shown once.
+    PublicTokenPage:
+      type: object
+      required:
+        - results
+        - next
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicToken'
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page. null on the last page. Carries no credential, so send the
+            same auth header.
+          format: uri
+    PublicProduct:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - isbn
+        - cover_url
+        - store_url
+      properties:
+        id:
+          type: string
+          description: Catalog product id. A string, because the value is too large for a JavaScript number.
+        title:
+          type:
+            - string
+            - 'null'
+          maxLength: 511
+        author:
+          type:
+            - string
+            - 'null'
+          maxLength: 511
+        isbn:
+          type:
+            - string
+            - 'null'
+        cover_url:
+          type:
+            - string
+            - 'null'
+        store_url:
+          type:
+            - string
+            - 'null'
+    PublicBook:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - status
+        - started_reading_at
+        - finished_reading_at
+        - rating
+        - review
+        - product
+      properties:
+        id:
+          type: integer
+        title:
+          type:
+            - string
+            - 'null'
+        author:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - currently_reading
+            - finished
+            - want_to_read
+            - did_not_finish
+            - interested
+            - paused
+        started_reading_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_reading_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        rating:
+          type:
+            - number
+            - 'null'
+        review:
+          type:
+            - string
+            - 'null'
+        product:
+          oneOf:
+            - $ref: '#/components/schemas/PublicProduct'
+            - type: 'null'
+    PublicBookPage:
+      type: object
+      required:
+        - results
+        - next
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicBook'
+        next:
+          type:
+            - string
+            - 'null'
+          description: URL of the next page. null on the last page. Carries no credential, so send the
+            same auth header.
+          format: uri
+    PublicStats:
+      type: object
+      required:
+        - username
+        - year
+        - books_finished
+        - session_count
+        - total_time_seconds
+        - total_xp
+      properties:
+        username:
+          type:
+            - string
+            - 'null'
+        year:
+          type:
+            - integer
+            - 'null'
+          description: null for all time.
+        books_finished:
+          type: integer
+          minimum: 0
+        session_count:
+          type: integer
+          minimum: 0
+        total_time_seconds:
+          type: integer
+          minimum: 0
+        total_xp:
+          type: integer
+          minimum: 0
+    ReaderDocumentWebhook:
+      allOf:
+        - $ref: '#/components/schemas/ReaderDocumentBase'
+        - type: object
+          required:
+            - event_type
+            - secret
+          properties:
+            content:
+              type:
+                - string
+                - 'null'
+            event_type:
+              type: string
+              enum:
+                - reader.any_document.created
+                - reader.feed_document.created
+                - reader.non_feed_document.created
+                - reader.document.tags_updated
+                - reader.document.finished
+                - reader.document.archived
+                - reader.document.moved_to_later
+                - reader.document.moved_to_inbox
+                - reader.document.shortlisted
+            secret:
+              type: string
+              description: Secret of the webhook. Compare it with the one shown in your webhook settings.
+    HighlightWebhook:
+      type: object
+      required:
+        - id
+        - text
+        - note
+        - location
+        - location_type
+        - highlighted_at
+        - url
+        - color
+        - updated
+        - book_id
+        - tags
+        - event_type
+        - secret
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        note:
+          type:
+            - string
+            - 'null'
+        location:
+          type:
+            - integer
+            - 'null'
+        location_type:
+          type: string
+        highlighted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        url:
+          type:
+            - string
+            - 'null'
+        color:
+          type:
+            - string
+            - 'null'
+          description: Can be an empty string.
+        updated:
+          type: string
+          format: date-time
+        book_id:
+          type: integer
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/HighlightTag'
+        event_type:
+          type: string
+          enum:
+            - readwise.highlight.created
+        secret:
+          type: string
+          description: Secret of the webhook. Compare it with the one shown in your webhook settings.
